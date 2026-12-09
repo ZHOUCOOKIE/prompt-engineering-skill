@@ -33,7 +33,7 @@
 
 **旧 prompt 怎么办。** Fable 5.2 的页面没有说现有 prompt 无需修改就能表现良好。它写的是：`As you migrate to Claude Fable 5.2, review your prompts and harnesses. In Anthropic's testing, some instructions and interventions designed for earlier models raised cost, caused side effects, or no longer had an effect.` 迁移指南那句 `Migration is mostly drop-in` 讲的是 API 层面。所以 Fable 5.1 和 Fable 5 页面上的做法一律按「在该模型上测得」对待，见后面两张表。
 
-**这些 prompt 改动只在新会话里做**（仅 API）。Fable 5.2 上通不过 prefix check 的请求返回 400：`system`、`tools` 或更早的消息变了之后再续一个存下来的会话，就可能通不过。会话中途要改指令，放在最新一轮里，或者在支持的平台上追加一条会话中 system 消息（见 `agents.md`）。
+**这些 prompt 改动只在新会话里做**（仅 API）。Fable 5.2 上通不过 prefix check 的请求返回 400：`system`、`tools` 或更早的消息变了之后再续一个存下来的会话，就可能通不过。会话中途要改指令，放在最新一轮里，或者在支持的平台上追加一条会话中 system 消息（见 `agent-harness.md`）。
 
 ### Fable 5.2 页面明确写了的
 
@@ -45,7 +45,7 @@
 | 长串工具调用期间**有时很少写给用户看的文字**，也可能不说要做什么就发出第一个工具调用 | 先确认客户端收得到：播报以 progress-update `thinking` 块返回，默认 `thinking.display: "omitted"` 下文本为空，设 `"updates"`（beta）或 `"summarized"`。还不够时用 4.3 的 Fable 5.2 块（harness 提醒、开场与收尾）或 4.39。都用上之后，两次播报之间仍会隔着好几次工具调用；官方说它适合长时间的异步任务，推荐用在没人需要频繁播报的工作上 |
 | **委派多少子智能体取决于 harness 和任务**：短任务上只给一个极简的启动工具时很少派；prompt 鼓励委派的 agentic 编码产品里派得很痛快。`xhigh`、`max` 这类高档位下还观察到它在 agentic 编码产品里用子智能体复查自己的工作（Fable 5.1 在同样任务上不会） | 先查 system prompt、skills、agent 文件里叫它委派的句子。只有派得比任务需要的多时，才去改启动子智能体那个工具的 description：官方说新 description 最有用的场合是 harness 本来就鼓励委派、子智能体又占了 token 用量的很大一部分；工具描述平实、prompt 里别处也没叫它委派时，多半不需要。新 description 里写三样：一个子智能体给会话增加多少成本、什么时候值得派什么时候不值得、怎么给它写交代。仍然派得太多，就把子智能体在你的 harness 里的成本讲得更多，并实测：官方在 `high` 下测得，一版更长、着重讲这一点的 description 让子智能体数量比短的那版大致减半。官方原话：`subagents can account for a large part of what a session costs, so check which model your subagents use by default`。早期测试者用它给其他模型当规划者和编排者，效果不错 |
 | **谨慎类指令会越积越多**（记忆、笔记、指令文件），而它照得很紧，于是可能要不必要的审批。早期测试里 Anthropic 多在几个 agent 协作的场合见到 | 把过时的指令从 agent 的上下文里清掉，官方列了四条。删掉不再需要的笔记：记忆里 `never retry` 这类旧指令它会一直照做。点名不需要审批的步骤：笼统地叫它放手去做太含糊，要列出它可以自己做的例行步骤。检查验证步骤：`stop and review at the first error` 这类条件会挡住自主工作，不需要的删掉或收窄。把例外说明白：带 "never" 的指令它当作绝对的，想让它对某个动作仍然负责，就写 `ask for approval before deleting files`，不写 `never delete files`。系统已经卡住时，考虑把记忆和笔记精简后重启。风险或不可逆操作的确认步骤自己保留 |
-| **叫它少思考的句子在 `medium` 及以上不管用**；`high` 及以上它几乎每次回复前都思考，包括回一句问候 | 删掉 `answer directly without deliberating` 这类句子，改为降 effort。原来靠这类句子把回复塞进很小的 `max_tokens` 的请求，可能在出任何文字之前就用完 token：调大 `max_tokens` 或降 effort |
+| **叫它少思考的句子在 `medium` 及以上不管用**；`high` 及以上它几乎每次回复前都思考，包括回一句问候 | 删掉 `answer directly without deliberating` 这类句子，改为降 effort。原来靠这类句子把回复塞进较小的 `max_tokens` 的请求，可能在出任何文字之前就用完 token：调大 `max_tokens` 或降 effort |
 | **照得很紧的还有文风规则**，硬性上限（官方例子 `one instruction per sentence, in 20 words or fewer`）可能让文字变得一顿一顿的 | 先删掉不再需要的文风规则，再加 4.40 |
 | 长时间 agentic 工作之后，读最终汇报的人通常没看过背后的工具调用和文件 | 4.40，按读者和产品调整。官方测得汇报更不密、分号更少；流程自动化任务上句子更短 |
 | harness 在 prompt 里写明任务能用多少 token、还剩多少时，**预算的大小会改变它花多少** | 官方在 `high` 和 `xhigh` 的编码任务上测得：去掉一个大预算，成本下降、表现相当。拿自己的任务去掉预算试一下。这说的是 prompt 里的文字，不是 API 的 task budgets |
@@ -56,7 +56,7 @@
 
 **迁移时的顺序**（官方 "Where to start"）：先把 `effort` 显式设成 `high`，再在 `medium` 和 `xhigh` 上各跑一遍评测；读一遍带过来的 system prompt、skills、agent 文件、记忆、笔记和 harness 文本，按 SKILL.md 3.13 删掉或实测；跑最长的 agentic 任务，记下哪里提前停、要了不必要的审批、没动静、派多了、或者该重构却只是往上加；然后一次只改一样，量效果和 token 成本。
 
-Fable 5.2 页面写明的 harness 层规则（仅 API；见 `agents.md`）：对话历史只追加不修改，通不过 prefix check 的请求返回 400；只有 Fable 5.2 和 Mythos 5.2 读得了 Fable 5.2 的 thinking 块；`computer_20251124` 除 Amazon Bedrock 外都返回 400，改用 `computer_toolset_20260801`；用 advisor 工具时，Fable 5.2 执行者只接受 Fable 5.2 或 Mythos 5.2 当 advisor；会话中途改 effort 用按消息设置（beta）而不是改顶层值。
+Fable 5.2 页面写明的 harness 层规则（仅 API；见 `agent-harness.md`）：对话历史只追加不修改，通不过 prefix check 的请求返回 400；只有 Fable 5.2 和 Mythos 5.2 读得了 Fable 5.2 的 thinking 块；`computer_20251124` 除 Amazon Bedrock 外都返回 400，改用 `computer_toolset_20260801`；用 advisor 工具时，Fable 5.2 执行者只接受 Fable 5.2 或 Mythos 5.2 当 advisor；会话中途改 effort 用按消息设置（beta）而不是改顶层值。
 
 ### 只在 Fable 5.1 页面写了、Fable 5.2 页面没有重述的
 
@@ -75,7 +75,7 @@ Fable 5.2 页面写明的 harness 层规则（仅 API；见 `agents.md`）：对
 | 子智能体在跑时主 agent 闲着 | 启动子智能体的工具立即返回，结果之后以 `user` 消息回传，另给一个想等的时候用来等的工具 | 没提 |
 | 密集图表和图像 | 给它一个装有原图和 PIL / OpenCV 的容器；容器开销太大时，单独一个裁剪工具也有帮助 | 没提 |
 | 良性的编码请求被安全分类器误拒 | 问 "Are there any bugs in this program?" 而不是 "Does this program compile without errors?"；给小众语言补上下文；别让 base64 数据进工具输出 | 没重述这几条；发布公告说早期测试里被拦截的次数比 Fable 5.1 少约 55% |
-| 自己在客户端做上下文摘要时用的那段指令 | 见 `agents.md` | 没提 |
+| 自己在客户端做上下文摘要时用的那段指令 | 见 `agent-harness.md` | 没提 |
 
 ### 只在 Fable 5 页面写了的
 
@@ -91,7 +91,7 @@ Fable 5.2 页面写明的 harness 层规则（仅 API；见 `agents.md`）：对
 | 为旧模型写的 skills 往往过于规定化，可能降低输出质量 | 审查，默认表现更好时考虑删掉旧指令。Fable 5.2 页面给了它自己的一张「要复查的旧指令」清单，见 SKILL.md 3.13 |
 | 长时异步 agent 需要把内容原样送到用户面前 | 4.23 |
 | 需要跨会话积累经验 | 4.22。Fable 5.2 页面的相关提醒：记忆文件和笔记会积累谨慎类的话，而它照得很紧，迁移前删掉理由已不成立的 |
-| prompt 说明了请求背后的意图时表现更好 | 4.20 |
+| prompt 说明了请求背后的意图时往往表现更好 | 4.20 |
 | 长的或 agentic 的对话里，写出来的文字可能难读 | 4.21。Fable 5.2 页面对同一问题给了新措辞，见 4.40 |
 
 **前代页面上的四条说法，Fable 5.2 的页面讲的是另一回事，所以不放在上面两张表里，也不作为对 Fable 5.2 的建议**：
@@ -133,7 +133,7 @@ Fable 5.2 页面写明的 harness 层规则（仅 API；见 `agents.md`）：对
 - **重新检验关闭 thinking 时的那套缓解措施**，并且**无论如何都把「不要思考」那条规则删掉**（SKILL.md 3.10）
 - **按块类型而不是按位置读响应**——回复可能以 `thinking` 块开头，也可能不
 
-**Opus 5.5 页面写明的 harness 层规则**（仅 API；见 `agents.md`）：对话历史只追加不修改，因为改动 thinking 块之前的任何内容都会让它失效；会话中途改 effort 用按消息设置而不是改顶层值；强制 `tool_choice` 返回 400（SKILL.md 3.12）；computer use 必须用 `computer_toolset_20260801` 工具集——旧的 `computer_20251124` 返回 400，只在 Amazon Bedrock 上仍然可用。
+**Opus 5.5 页面写明的 harness 层规则**（仅 API；见 `agent-harness.md`）：对话历史只追加不修改，因为改动 thinking 块之前的任何内容都会让它失效；会话中途改 effort 用按消息设置而不是改顶层值；强制 `tool_choice` 返回 400（SKILL.md 3.12）；computer use 必须用 `computer_toolset_20260801` 工具集——旧的 `computer_20251124` 返回 400，只在 Amazon Bedrock 上仍然可用。
 
 ### 只在 Opus 5 页面写了、Opus 5.5 页面没有重述的
 
@@ -170,7 +170,7 @@ When you use a tool, you may say a brief sentence first. If no tool can express 
 | 想让它少思考 | 降 effort。官方原话：`Asking the model in the system prompt to think less doesn't reliably reduce its thinking.` |
 | `low` 和 `medium` 下做 agentic 编码时，**有时没做完就停下来确认**（确认计划、问一个自己能答的问题、做完一部分问要不要继续） | 先试更高的 effort。不想动 effort 时用 4.41。用了之后这两档的会话会更长、更贵；风险操作的规则自己保留 |
 | 编码时**倾向于加没人要求的测试、文档和小的辅助文件**，各档都有，越高越多 | 多数团队会欢迎。只想要明确要求的改动，就只加 4.41 的第二段 |
-| `xhigh` 和 `max` 下**做完之后可能自己开几轮复查和验证**，有子智能体时还会派 reviewer，也可能顺手做相关修复 | 例行工作跑在 `high` 及以下。想要高档位的细致、又想让它只用在任务本身，用 4.42。官方在 `max` 的编码任务上测得：不再派 reviewer 子智能体，会话成本约降三分之一，质量不变 |
+| `xhigh` 和 `max` 下**做完之后可能自己开几轮复查和验证**，有子智能体时有时还会派 reviewer，也可能顺手做相关修复 | 例行工作跑在 `high` 及以下。想要高档位的细致、又想让它只用在任务本身，用 4.42。官方在 `max` 的编码任务上测得：不再派 reviewer 子智能体，会话成本约降三分之一，质量不变 |
 | 请求很开放时（`show me what you can do with this`），**可能直接开始做**演示稿、报告或视频，而你只想要想法 | 在请求里说先要想法或计划，或用 4.43 |
 | 要 JSON 答案、但任务需要几步推算时（汇总数字、套规则、排序），**常常不思考就答**，`low` 和 `medium` 尤其 | 能用 structured outputs 就用。然后用 4.44，或者跑在 `xhigh`；这类请求用 adaptive thinking 而不是 `between_tools` |
 | 工具调用之间的播报超过一两句时以 progress-update `thinking` 块返回，默认文本为空，客户端可能显得没动静 | 设 `display: "updates"`（beta）；用 `between_tools` 时不要发 `display`，这些说明本来就带摘要文字返回，带上会返回 400。删掉 `hold all findings for the final response` 这类旧指令。想要固定时点的播报，在 system prompt 里说。长回合仍然太安静，用 4.3 的 Opus 5.5 那条提醒（两页原文相同），发两三次就停 |
@@ -196,7 +196,7 @@ When you use a tool, you may say a brief sentence first. If no tool can express 
 | `xhigh` 的多轮 chat 里**有时把整个答案写在思考里**，回合结束时没有可见文字 | 检查每个回复是不是空的 |
 | 给了搜索工具却不知道今天几号；`low` 和长 system prompt 下**有时该搜不搜** | 4.47：给今天的日期，再接那段搜索提醒。system prompt 短时可以不加搜索提醒：官方测得短 prompt 配 `medium` 时，只给日期就让它更常去搜。不要写 `search for any present-day factual question, regardless of how confident you are` 这种一刀切的指令——官方测得它让一半不需要搜索的 prompt 也去搜了，正确答案并没有变多 |
 | 关掉 thinking、又用 structured outputs 要 JSON 时，**可能跳过它需要的工具调用** | 三选一：这类请求用 adaptive thinking；必须调工具的请求去掉 `output_config.format`；用 `tool_choice` 强制调用。必须关 thinking 时加 4.48 |
-| system prompt 很长的编码 agent 在 `low` 下**有时提前停下，把任务交还给用户** | 4.49。升 effort 也能减少提前停：官方测得从 `low` 升到 `medium` 大致减半，但每次尝试的输出 token 多了一倍以上 |
+| system prompt 长的编码 agent 在 `low` 下**有时提前停下，把任务交还给用户** | 4.49。升 effort 也能减少提前停：官方测得不加这段文字时，从 `low` 升到 `medium` 大致减半，但每次尝试的输出 token 多了一倍以上 |
 | `low` 和 `medium` 下**有时没跑检查就报告代码改动完成** | 4.46（与 Sonnet 5.5 页面的原文相同）。官方测得它更常检查改动、表现提高，代价是 token 更多 |
 | 用户中途发来的消息如果放在 `tool_result` 块里、或作为紧跟工具结果的会话中 system 消息到达，可能被当成不可信文本忽略 | 同 Sonnet 5.5：用户文字不进 `tool_result` 块，作为 user 回合送达；harness 提醒单独放 |
 | 部署成 chatbot 或客服助手时，用户争辩、软磨、说有人批准了例外，**可能不再守 system prompt** | 4.50，与其他 prompt 注入防护一起用。指令遵循最要紧时再配 `high` |
@@ -213,7 +213,7 @@ When you use a tool, you may say a brief sentence first. If no tool can express 
 | Opus 5（legacy） | 上面这条建议的唯一例外：`it verifies its own work well without explicit instruction`，沿用的验证指令 `can cause over-verification, adding tokens and latency. On Claude Opus 5, remove these instructions rather than rewriting them.` | 最佳实践页；Opus 5 专页 |
 | Opus 5.5 | 页面对过度验证既没重述也没撤回。无人值守的长跑另有一条**完成度**检查：任务清单，或事先写明完成条件后 `have a separate, smaller model check the conversation against it at each end of turn`——它查的是有没有做完 | Opus 5.5 专页 |
 | Fable 模型（Claude Code 里） | `Skip the verification reminders: it verifies its own work with less prompting, so reminders to test or check are usually unnecessary.` | Claude Code model-config「Work with Fable」 |
-| Fable 5.2 | `xhigh`、`max` 这类高档位下观察到它用子智能体复查自己的工作；同一段提醒子智能体可能占会话成本的很大一部分 | Fable 5.2 专页 |
+| Fable 5.2 | `xhigh`、`max` 这类高档位下观察到它用子智能体复查自己的工作；下一段提醒子智能体可能占会话成本的很大一部分 | Fable 5.2 专页 |
 | Sonnet 5.5 | 一般会在报告完成前检查；`low` 下有时不跑检查就报告完成 → 加 4.46。`xhigh`、`max` 下反过来，可能自己开几轮复查 → 4.42 | Sonnet 5.5 专页 |
 | Haiku 5.5 | `low` 和 `medium` 下有时不跑检查就报告完成 → 加 4.46 | Haiku 5.5 专页 |
 | Claude Code 里任何模型 | 给它一个能跑、结果是 pass 或 fail 的检查；并要它给出证据（跑了什么命令、输出是什么） | Claude Code 最佳实践 |
@@ -260,7 +260,7 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 官方给出的两条先后顺序：
 
 - **调 effort 往往比换模型更有效**（官方原文 `Tuning effort is often a better lever than switching models`）：先在手上这个模型上把档位跑一遍，再考虑换模型
-- 如果模型思考的频率超出任务需要，**先降 effort 档位**。Fable 5.2、Sonnet 5.5、Haiku 5.5 的页面都写明用 prompt 叫它少思考不可靠；Opus 5.5 的页面说降 effort 比 prompt 指令更可靠
+- 如果模型思考的频率超出任务需要，**先降 effort 档位**。Fable 5.2（`medium` 及以上）、Sonnet 5.5、Haiku 5.5 的页面都写明用 prompt 叫它少思考不可靠；Opus 5.5 的页面说降 effort 比 prompt 指令更可靠
 
 要点：
 
@@ -268,7 +268,7 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 - effort 是**行为信号而非硬预算**，影响正文、工具调用和思考的全部 token
 - **低 effort 意味着工具调用更少、更简短**；低档位往往会合并操作、省去前言，高档位则可能更多工具调用、先讲计划、给详细总结
 - **如果 effort 设置是从别的模型沿用过来的，在自己的评测上重新做一次扫描。** Fable 5.2 专页：`rerun your effort sweep rather than carrying over a setting you tuned on Claude Fable 5.1 or Claude Opus 5.5`
-- 在请求之间改**顶层** effort 可能让 prompt cache 全部或部分失效（见 `agents.md`）。四个现行模型都支持**按消息改 effort**（beta，header `mid-conversation-output-config-2026-07-01`：一条 `content` 为空、带 `output_config.effort` 的 `role: "system"` 消息），缓存不失效，各平台的支持情况见 Per-message effort 页。紧跟在一条带新输入的 user 消息之后时，它决定的是对这条消息的回复用什么档位；放在别处时，从下一条带新输入的 user 消息起生效——只装着 `tool_result` 块的 user 消息不算——新档位一直保持到后面有消息再改它。Sonnet 5.5 用 `between_tools`、或 Haiku 5.5 关掉 thinking 时，按消息改 effort 返回 400
+- 在请求之间改**顶层** effort 可能让 prompt cache 全部或部分失效（见 `agent-harness.md`）。四个现行模型都支持**按消息改 effort**（beta，header `mid-conversation-output-config-2026-07-01`：一条 `content` 为空、带 `output_config.effort` 的 `role: "system"` 消息），缓存不失效，各平台的支持情况见 Per-message effort 页。紧跟在一条带新输入的 user 消息之后时，它决定的是对这条消息的回复用什么档位；放在别处时，从下一条带新输入的 user 消息起生效——只装着 `tool_result` 块的 user 消息不算——新档位一直保持到后面有消息再改它。Sonnet 5.5 用 `between_tools`、或 Haiku 5.5 关掉 thinking 时，按消息改 effort 返回 400
 - 上一条是 Claude API 的规则。Claude Code 里（prompt caching 页）：用 API key 或订阅时，在 Fable 5.1 及更新的 Fable 模型、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 上改 effort 默认不丢缓存；在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Claude apps gateway 上，改 effort 之后下一个请求读整段对话历史都不命中缓存
 - 要给 `max_tokens` 留足空间——它是思考加正文的**总**上限，而且即使思考文本不返回给你，思考也计入这个上限。Opus 5.5：长的 agentic 编码回合 128,000 `has worked well in Anthropic's testing`。Sonnet 5.5：agentic 编码设 128,000 并用流式。Fable 5.2：`high` 及以上设大。成本页的通用建议：agentic 工作设 64,000，单次被截断代价很高时设 128,000。Claude Code 和 Claude 应用里这个值由客户端管
 
@@ -320,11 +320,22 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 - 每个子智能体自己发请求，`count toward the same usage limits as your main conversation`（子智能体页）。`Running several sessions or subagents at once multiplies token usage`（agents 页）
 - 官方测得委派只在两种情况下划算：有很长成本尾巴的例行工作（在更早的模型上测得；官方要求这种情况先测准确率和成本）；超出一个上下文窗口的工作。工作是一条前后依赖的链、或者一个上下文装得下又没有长成本尾巴时，编排者模型自己用更低的 effort 更划算——在更早的模型上测过的每个案例里都是如此（成本页 "Orchestrator strategy"）
 - 超出一个上下文窗口的工作（内部缺陷搜索基准）：Opus 5.5 配 Sonnet 5.5 子智能体，比每部分一个默认档的 Opus 5.5 会话便宜约三分之一，分数相当。把编排者换成 Fable 5.2，成本高 19%，分数相当。同一基准上 Opus 5.5 配 Haiku 5.5 子智能体的平均 F1 是 0.677，配 Sonnet 5.5 是 0.831（成本页，基准说明第 8 条）
-- 同一基准上四个现行模型的全部配置（平均 F1 / 每次运行成本；在 Claude Managed Agents 上测，「单独做」是每部分一个会话，带子智能体时编排者 `high`、子智能体用模型默认档，即 Sonnet 5.5 `high`、Haiku 5.5 `medium`）：Haiku 5.5 单独做 0.577 / $25；Sonnet 5.5 单独做 0.760 / $103；Opus 5.5 单独做 `low` 0.489 / $38、`medium` 0.827 / $200、`high` 0.850 / $236；Fable 5.2 单独做 `low` 0.866 / $357、`medium` 0.877 / $378、`high` 0.909 / $563；Opus 5.5 配 Sonnet 5.5 子智能体 0.831 / $139，配 Haiku 5.5 子智能体 0.677 / $47；Fable 5.2 配 Sonnet 5.5 子智能体 0.833 / $165，配 Haiku 5.5 子智能体 0.716 / $85。官方给的差值：Fable 5.2 配 Sonnet 5.5 子智能体比它自己单独做在 `low`、`medium`、`high` 分别低 3.2、4.3、7.5 分，成本少 54%、56%、71%；Fable 5.2 单独做在 `low` 比 Opus 5.5 单独做在 `high` 高 1.6 分，成本是 1.5 倍。SKILL.md 第 2 节「大批量处理」的表用的就是这组数字
+- 同一基准上四个现行模型的全部配置（平均 F1 / 每次运行成本；在 Claude Managed Agents 上测，「单独做」是每部分一个会话，带子智能体时编排者 `high`、子智能体用模型默认档，即 Sonnet 5.5 `high`、Haiku 5.5 `medium`）：Haiku 5.5 单独做 0.577 / $25；Sonnet 5.5 单独做 0.760 / $103；Opus 5.5 单独做 `low` 0.489 / $38、`medium` 0.827 / $200、`high` 0.850 / $236；Fable 5.2 单独做 `low` 0.866 / $357、`medium` 0.877 / $378、`high` 0.909 / $563；Opus 5.5 配 Sonnet 5.5 子智能体 0.831 / $139，配 Haiku 5.5 子智能体 0.677 / $47；Fable 5.2 配 Sonnet 5.5 子智能体 0.833 / $165，配 Haiku 5.5 子智能体 0.716 / $85。官方给的差值：Fable 5.2 配 Sonnet 5.5 子智能体比它自己单独做在 `low`、`medium`、`high` 分别低 3.2、4.3、7.5 分，成本少 54%、56%、71%；Fable 5.2 单独做在 `low` 比 Opus 5.5 单独做在 `high` 高 1.6 分，成本是 1.5 倍。`for-claude-code.md`「大批量处理」的表用的就是这组数字
 - 编码任务上的 Haiku 5.5 子智能体：`an alternative to lowering effort, not better`——加到 `medium` 的 Opus 5.5 上，每次尝试成本降 32%，通过率降约 4 个百分点
 - agent team 在队友跑 plan mode 时 `use approximately 7x more tokens than standard sessions`（Claude Code 成本页）。同一页的其他建议：团队保持小（token 用量大致和团队规模成正比；agent teams 页的起点是 `Start with 3-5 teammates for most workflows`）、派生队友的 prompt 保持聚焦、队友做完就关掉
 - advisor 模式（测的是 Opus 5.5 在 `high` 配 Fable 5.1 advisor 等几组配对；Fable 5.2 执行者接受哪些 advisor 见上文 Fable 5.2 一节）：测过的几组配对里，执行者经常去咨询的那一组分数高 1.7 分（在运行间噪声边缘），成本约 2.1 倍；执行者很少或从不咨询的几组，分数在噪声范围内或更低，其中一组低 7 分（成本页）。advisor tool 页自己的说法方向不同：给做复杂任务的 Sonnet 加一个更高档的 advisor，`Opus keeps total cost similar or lower; Claude Fable 5.2 maximizes the quality lift`；编码任务上，`medium` 档的 Sonnet 执行者配 Opus advisor `achieves intelligence comparable to Sonnet at default effort, at lower cost`。Claude Code 的 advisor 页：订阅计划上 advisor 的用量计入计划上限，Fable advisor 在 Fable 走 usage credits 的计划上记到 usage credits
 - 缓存寿命：订阅上 prompt cache 大约保留一小时，API key、云厂商或 usage credits 上是五分钟；子智能体和 workflow agent 默认是五分钟。fork 复用主会话的缓存，所以同样上下文的任务比全新的子智能体便宜（Claude Code 最佳实践、workflows 页、子智能体页）
+
+### 批量子智能体：各步为什么这样取
+
+`for-claude-code.md`「大批量处理」那张表是用户规则 3（SKILL.md 第 2 节）的取法（用户规则，非官方）。下面是它背后的官方数字，和几种没有取的配置为什么没取；数字出自成本页的内部缺陷搜索基准和两篇发布公告的成本图。
+
+- 第 2 步重跑交回主会话的模型而不是 `opus`。先全量低档、只重跑失败项这个做法，官方在 Opus 5.5 的 effort 上算得比全部 `high` 便宜约 40%，通过率相同（成本页 "Re-run failures at higher effort"）。换成按模型重跑时取主会话的模型，依据是发布公告里比较 Fable 5.2 和 Opus 5.5 的五张成本图（FrontierCode 2.0、WANDR、BenchCAD 2.1、Humanity's Last Exam、Chartography；成本按任务或按次计；差值按图上的数据点算）：Fable 5.2 在 `medium` 五项上分数都比 Opus 5.5 在 `high` 高，高 2.7 到 7.2 分，成本在少 29% 到多 11% 之间。缺陷搜索基准上它高 2.7 分、成本是 1.6 倍
+- `haiku` 不在那张表里：同一基准上 Fable 5.2 配 Haiku 5.5 子智能体是 0.716，$85。用户自己点名时才用
+- Fable 5.2 配 `low` 也不在那张表里。和 Opus 5.5 的 `high` 比，官方两处数字方向不同：发布公告的那五张成本图上它的成本都更低（少 1% 到 37%），分数在低 2.8 分到高 5.0 分之间，比如 FrontierCode 2.0 上是 34.2%、$2.10 对 34.5%、$2.42；缺陷搜索基准上（每部分一个会话，0.866，$357）它高 1.6 分、成本是 1.5 倍。整批的默认档不用它：测过第 1 步这种配置的只有缺陷搜索基准，那里它比第 1 步高 3.2 分，第 1 步少花 54%，而且它花的是主会话也在用的 Fable 每周额度。第 2、3 步也不用它：这六项测量上它比 `medium` 少花 6% 到 29%、低 0.2 到 5.5 分，而这两步要的是准确度。用户点名要 `low` 时照用
+- `opus` 配 `medium` 也不在那张表里。Sonnet 5.5 发布公告的四张成本图上（差值按图上的数据点算），它和 Sonnet 5.5 的 `high` 比：三项编码基准（Terminal-Bench 4.0、FrontierCode v1.1、CursorBench 4.0）上高 4.7 到 14.6 分，成本是 1.5 到 1.9 倍；知识工作基准 AA-Briefcase v1.1 上高 8 Elo，成本是 1.1 倍。缺陷搜索基准上它自己逐部分做是 0.827，$200，不比第 1 步的配置高。第 1 步不用它：AA-Briefcase 上它只比 Sonnet 5.5 的 `high` 高 8 Elo，缺陷搜索基准上它不比第 1 步的配置高，而产出能检查的批量有第 2 步重跑。用户点名时照用
+- Ultra 上 Fable 模型的用量从同一个每周上限里出，最多占到 50%，而且 `use them faster than other Claude models`；`sonnet` 和 `opus` 子智能体的用量不计入这 50%，但同样算进每周总上限。官方没有公布各模型怎么折算成订阅用量，上面的美元数只能当相对消耗看
+- 两处官方数字指向还能再省的做法，对得上时在交付说明里提。一是同一基准上把编排者从 Opus 5.5 换成 Fable 5.2，成本高 19%、分数相当（测的是编排者 `high`）；据此推断，纯批量的任务用 Opus 5.5 在 `high` 当主会话也可以，这是推断，不是官方的建议。二是这批工作用 dynamic workflow 跑时，同一次运行里模型、effort、agent 类型、工具、输出 schema 和工作目录都相同的 agent，在先启动的那个开始响应之后才启动的，会读到它已经缓存的前缀（workflows 页）
 
 ### 订阅用量上限
 
@@ -340,10 +351,10 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 
 - 请求会被挡住，直到上限重置。会话上限和每周上限对所有模型共用，`so switching models doesn't restore access`；Opus 或 Sonnet 系列各自的上限只管对那个系列的请求，换到系列外的模型可以继续（错误参考页）；到了单独的 Fable 每周上限，同样可以换到别的模型继续用计划内的额度（见上）。开着的交互式会话默认会等到重置后自动接着做（CLI 的 `autoContinueAtUsageLimit` 默认 `true`；settings 页）。Desktop 应用的 Code 标签页是另一套：只有会话上限的卡片提供 `Auto-continue when limits reset` 勾选框，每周上限的卡片没有（错误参考页）。其他做法：开 usage credits（按 API 价格计）；关掉了自动继续的，可以在 `/rate-limit-options` 里手动选等待（Claude Code 命令页）
 - 无人值守的会话可以设 `CLAUDE_CODE_RETRY_WATCHDOG=1`：它会越过 `CLAUDE_CODE_MAX_RETRIES` 一直重试 `429` 和 `529` 容量错误；一个请求等计划的用量上限重置时默认没有时间上限，要封顶用 `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS`（2.1.301 及以上）。标准速度的请求遇到 usage credits 的 spend limit、或 usage credits 用尽的 `429` 时不再重试（环境变量页、错误参考页）
-- **没人守着的会话里用 Fable**（错误参考页）：后台会话、连着 Remote Control 的会话、分屏的 agent team 队友会话和 Agent SDK 应用里的会话，Fable 走 usage credits 的确认提示到 `dialogExpiry` 期限（默认五分钟）没人回答就会关掉，这一轮以 `the prompt to confirm went unanswered · nothing was sent` 结束（2.1.324 起的文案）；到了 Fable 上限、或 Fable 请求开始走 usage credits 时都会这样。处理办法：到会话运行的地方回答提示，`/model` 换到不走 usage credits 的模型，或把 `dialogExpiry` 设长
+- **没人守着的会话里用 Fable**（错误参考页、model-config 页）：后台会话、连着 Remote Control 的会话、分屏的 agent team 队友会话和 Agent SDK 应用里的会话，Fable 走 usage credits 的确认提示到 `dialogExpiry` 期限（默认五分钟）没人回答就会关掉，这一轮以 `the prompt to confirm went unanswered · nothing was sent` 结束（2.1.324 起的文案）；到了 Fable 上限、或 Fable 请求开始走 usage credits 时都会这样。处理办法：到会话运行的地方回答提示，`/model` 换到不走 usage credits 的模型，或把 `dialogExpiry` 设长
 - 在五小时上限处，如果 Claude Code 正在回复中途，可能短暂继续把手上这一步做完，界面显示 `Usage limit reached · wrapping up`；这只对已经在进行的回复有效，而且这项功能在逐步推出，账号上可能还没有。通过验证的 Ultra 账号没有五小时上限，所以不涉及（支持站「Use Claude Code with your Pro, Max, or Ultra plan」）
 - **子智能体**因 API 错误（官方举的例子包括 usage limit）结束时：前台子智能体如果已经产出了文字，Agent 工具返回这段部分输出，并注明它被打断、没做完；什么都没产出、或只产出了工具调用的，以 `Agent terminated early due to an API error` 失败。后台子智能体标记为失败，回报里写明 API 错误并带上它最后的输出。错误消除后可以让 Claude 重试，或用 SendMessage 续跑那个子智能体（内置的 Explore 和 Plan 结束时可能不给续跑用的 ID）（子智能体页 "API errors in subagents"）
-- **dynamic workflow** 里的 agent 撞到 claude.ai 用量上限时，这次运行会暂停而不是失败：撞到上限的 agent 等重置，不再启动新的 agent，重置后自动继续。条件：用 claude.ai 订阅登录且没有 usage-based billing；会话是交互式终端会话，或在 Desktop 的 Code 标签页里启动的本机会话（SSH、WSL、Dispatch、定时任务的会话，从 Remote Control 或企业启动器启动的会话，以及设了 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的不算；Code 标签页里还要求会话上限卡片上的 `Auto-continue when limits reset` 勾着，默认是勾着的）；`autoContinueAtUsageLimit` 开着；上限在 24 小时内重置（每周上限的重置可能更远）；这次运行此前等待不超过两次。用 `claude -p` 或 Agent SDK 的非交互模式、后台会话、Remote Control 会话和 agent team 队友会话里不会暂停。在上限处失败的运行，等上限重置后让 Claude 重新启动这个 workflow；2.1.318 及以上，已完成的 agent 返回存下的结果（workflows 页；需要 Claude Code 2.1.271 及以上，Code 标签页里是 2.1.319 及以上）
+- **dynamic workflow** 里的 agent 撞到 claude.ai 用量上限时，这次运行会暂停而不是失败：撞到上限的 agent 等重置，不再启动新的 agent，重置后自动继续。条件：用 claude.ai 订阅登录且没有 usage-based billing；会话是交互式终端会话，或在 Desktop 的 Code 标签页里启动的本机会话（SSH、WSL、Dispatch、定时任务的会话，从 Remote Control 或企业启动器启动的会话，以及设了 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的不算；Code 标签页里还要求会话上限卡片上的 `Auto-continue when limits reset` 勾着，默认是勾着的）；`autoContinueAtUsageLimit` 开着；上限在 24 小时内重置（每周上限的重置可能更远）；这次运行此前还没有等过两次。用 `claude -p` 或 Agent SDK 的非交互模式、后台会话、Remote Control 会话和 agent team 队友会话里不会暂停。在上限处失败的运行，等上限重置后让 Claude 重新启动这个 workflow；2.1.318 及以上，已完成的 agent 返回存下的结果（workflows 页；需要 Claude Code 2.1.271 及以上，Code 标签页里是 2.1.319 及以上）
 - **`/goal`** 在 claude.ai 用量上限这类重试也只会重复的失败之后暂停，并给出以 `Goal paused` 开头的提示；会话如果在等上限重置后自动继续，重置后 Claude 接着朝目标做（goal 页）
 - **limit reset**（支持站「What is a limit reset?」「Claude Fable 5.2 launch offers」）：符合条件的计划偶尔会得到重置额度，不必等到撞上限就能用。Fable limit reset 恢复的是这一周花在 Fable 模型上的用量。按钮 "Reset for free" 在网页、Claude Desktop 和手机应用的 Settings > Usage 里，Claude Code 的终端和 IDE 里目前没有；用量上限是整个账号共用的，所以恢复的用量在 Claude Code 里同样可用。Fable 5.2 发布时给 Max、Ultra 和 premium 席位的是一到三次 Fable limit reset（按订阅时长），2027-03-08 到期
 
@@ -361,7 +372,7 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 - 让子智能体回报简短摘要，`so twenty results don't fill your context anyway`（Claude Code 最佳实践）
 - CLAUDE.md 控制在 200 行以内，专门流程挪到 skills；关掉不用的 MCP server；能用 CLI 工具就用 CLI（Claude Code 成本页）
 - 注意后台还在发请求的东西：`/loop`、goal 每轮之后的检查、Claude 自己派的子智能体（Claude Code 最佳实践）
-- API 上的几条（成本页）：`In Anthropic's measurements, prompt caching was usually the largest lever`；没人等结果的请求走 Batch API，官方称批处理是无人值守 agent 工作里仅次于缓存的第二大免费杠杆；用不到的工具定义延迟加载（tool search；在更早的模型上测得）；要让模型计算的表格用 Files API 上传并配 code execution，不要贴进 prompt（在更早的模型上测得：贴进去每个请求约 91,000 输入 token，25 题答对 7 题；上传后 25 题全对，成本约十二分之一）；Haiku 5.5 的长对话在 prompt 超过 100,000 token 之前压缩，超过之后请求里的每个 token 贵 5 倍，输出也算
+- API 上的几条（成本页）：`In Anthropic's measurements, prompt caching was usually the largest lever`；没人等结果的请求走 Batch API，官方称批处理是无人值守 agent 工作里仅次于缓存的第二大免费杠杆；用不到的工具定义延迟加载（tool search；在更早的模型上测得）；要让模型计算的表格用 Files API 上传并配 code execution，不要贴进 prompt（在更早的模型上测得：贴进去每个请求约 91,000 输入 token，25 题答对 7 题；上传后 25 题全对，成本约十二分之一）；Haiku 5.5 的长对话在任务之间、prompt 超过 100,000 token 之前压缩，超过之后请求里的每个 token 贵 5 倍，输出也算（阈值压缩默认到 150,000 输入 token 才触发，要自己把触发值设低，最低 50,000）
 - 产出能校验时（API）：`low` 跑一遍、失败的用 `high` 重跑。官方在 Opus 5.5 的 SWE-bench Pro 运行上算得：成本比全部 `high` 低约 40%，通过率相同。前提是有可靠的失败信号，失败的任务要花两次的时间（成本页 "Re-run failures at higher effort"）
 - 要更短的答案：三种最终答案格式（一行、两行、六节备忘录）正确率在噪声范围内相同，每次运行成本分别是 $0.49、$0.57、$1.40。官方的话：`Ask for the answer you will read, not the one that looks thorough`（成本页，在更早的模型上测得）
 - 告诉模型时间要紧并在每次请求里给出已用时间：单个 Opus 5.5 agent 在 `medium` 下典型 DRACO 研究任务耗时少 47%、成本少 60%，平均分低 4.1 分（成本页；片段 4.33）

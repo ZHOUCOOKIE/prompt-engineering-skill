@@ -2,9 +2,9 @@
 
 用户在 Claude desktop 里说需求，你产出一段 prompt，他复制到 Claude Code（终端、VS Code 插件的图形窗口，或 Claude Desktop 应用的 Code 标签页）里执行。
 
-**用户在 Desktop 应用里跑时**（Claude Code 的 Desktop 页）：Code 标签页只有交互式会话，没有 `claude -p` 和 `--max-turns`、`--max-budget-usd` 这类为脚本设计的参数，`dontAsk` 权限模式只在 CLI 里有，agent teams 也只在 CLI 里有（官方说 Desktop 里的多 agent 工作用 dynamic workflow）。模型和 effort 在输入框下面那一行的模型选择器里选。下文用到这些东西的建议，对 Desktop 用户换成这里能用的做法，交付说明里不要让他去敲用不了的命令。
+**用户在 Desktop 应用里跑时**（Claude Code 的 Desktop 页）：Code 标签页只有交互式会话，没有 `claude -p` 和 `--max-turns`、`--max-budget-usd` 这类为脚本设计的参数，`dontAsk` 权限模式只在 CLI 里有，agent teams 也只在 CLI 里有（官方说 Desktop 里的多 agent 工作用 dynamic workflow）。模型和 effort 在输入框下面那一行的模型选择器里选（当前布局下）。下文用到这些东西的建议，对 Desktop 用户换成这里能用的做法，交付说明里不要让他去敲用不了的命令。
 
-这里的主要依据是 Claude Code 文档的 Best practices、Create custom subagents、Model configuration 和 Manage costs effectively 几页；出自别处的会在行内写明。
+这里的主要依据是 Claude Code 文档的 Best practices、Create custom subagents、Model configuration 和 Manage costs effectively 几页；出自别处的会在行内写明。本文件写的 Claude Code 行为以 2.1.286 及以上的版本为准，更晚才有的行为在各处标了版本下限。
 
 ## 目录
 
@@ -39,7 +39,7 @@ Claude 开始任务时先读代码，文件布局、约定、测试框架、现�
 
 Claude Code 最佳实践的说法，换成对你的用户说的话：Claude 在工作看起来做完了的时候停。没有能运行的东西告诉它是不是真做完了，这就是它唯一的依据，实际上用户成了测试套件，每个错误都要等他碰巧发现。给它一个结果是 pass 或 fail 的东西，它就能自己闭合这个回路：改、跑检查、读输出、修、再跑。
 
-检查可以是任何 Claude 读得懂结果的东西：一个测试文件、构建的退出码、linter、把输出和 fixture 做 diff 的脚本、摆在设计稿旁边的浏览器截图。仓库里已经有其中一样的话，CLAUDE.md 里最有用的一行就是跑它的命令。
+检查几乎可以是任何 Claude 读得懂结果的东西：一个测试文件、构建的退出码、linter、把输出和 fixture 做 diff 的脚本、摆在设计稿旁边的浏览器截图。仓库里已经有其中一样的话，CLAUDE.md 里最有用的一行就是跑它的命令。
 
 还要让它**给出证据**：跑了什么命令、输出是什么，或者截图。官方原话：`"All tests pass" on its own tells you very little`；读输出比自己重跑一遍快，对用户没盯着的会话来说，这也是唯一的证据。
 
@@ -64,7 +64,7 @@ Claude 说做完之后，还可以在会话里跑 `/verify`：它会构建并运
 use a subagent to review the rate limiter diff against SPEC.md, check every requirement is implemented and the listed edge cases have tests, report gaps that affect correctness and skip style
 ```
 
-官方特别提醒不要去掉 `skip style`：`A reviewer that's asked to find problems will always find something.` 每条发现都改，最后会多出一堆抽象层和给不可能发生的情况写的测试。官方这个例子里，子智能体审查完直接向你汇报。片段 4.16 出自 Sonnet 5 页面的 "Code review harnesses" 一节，做法相反：让审查者全报，把按置信度和严重度的过滤移出找问题这一步；该页说后面没有真正的第二步也能用，想让模型在一遍里自己过滤，就把报告门槛写具体。Opus 5 页面也提醒过：审查 prompt 设了严重度门槛时，模型 `might follow that instruction literally and report less`（在 Opus 5 上测得，Opus 5.5 的页面既没重述也没撤回，见 `models.md`）。
+官方特别提醒不要去掉 `skip style`：`A reviewer that's asked to find problems will always find something.` 每条发现都改，最后会多出一堆抽象层和给不可能发生的情况写的测试。官方这个例子里，子智能体审查完直接向你汇报。片段 4.16 出自 Sonnet 5 页面的 "Code review harnesses" 一节，做法相反：让审查者全报，把按置信度和严重度的过滤移出找问题这一步；该页说后面没有真正的第二步也能用，想让模型在一遍里自己过滤，就把报告门槛写具体。Opus 5 页面也提醒过：审查 prompt 设了严重度门槛时，模型 `might follow that instruction literally and report less`（这是 Opus 5 页面的说法，Opus 5.5 的页面既没重述也没撤回，见 `models.md`）。
 
 ---
 
@@ -137,7 +137,61 @@ Claude 会就没定下来的部分提多选题，一直问到答案够写成 spe
 
 ## 子智能体：模型、effort、并发和出错时
 
-选哪个模型见 SKILL.md 第 2 节。这里是 Claude Code 文档写明的机制，写 prompt 时照这些来。
+这一节分两半。前两小节讲派出去的子智能体用哪个模型和档位：官方给的选项、用户规则 3 在其中的取法、批量工作的三步表。后半是 Claude Code 文档写明的机制。主会话自己的模型和 effort 怎么选、三条用户规则的原文，在 SKILL.md 第 2 节。
+
+### 选哪个模型：按任务
+
+Claude Code 里没指定模型的子智能体跟主会话用同一个模型，所以主会话是 Fable 5.2 时，子智能体默认也在 Fable 5.2 上跑（例外见下文「内置子智能体用什么模型」：几个内置子智能体有自己的模型，设了 `CLAUDE_CODE_SUBAGENT_MODEL` 时默认值也会变）。Fable 5.2 专页的原话：`subagents can account for a large part of what a session costs, so check which model your subagents use by default`。解析顺序、每次调用能传的参数、并发和出错时的行为，见本节后半「机制」。
+
+| 子智能体做什么 | 模型 | 官方依据 |
+|---|---|---|
+| 搜索文件、读日志、做摘要、检查文档链接 | `haiku` 或 `sonnet`，effort 用该模型的默认档 | 选型文章的任务表；Claude Code 最佳实践：`Set model: haiku in a subagent's definition if its work is simple` |
+| 高吞吐、产出能校验的批量工作 | 先试 `haiku` | 成本页：`High-volume work with outputs you can check` → `Try Claude Haiku 5.5 first` |
+| 超出一个上下文窗口的工作，拆成每部分一个子智能体 | 比主会话便宜的模型；官方测得 Opus 5.5 编排者带 `sonnet` 时分数和它自己在 `medium` 单独做相当；`haiku` 也测了，分数明显更低；Fable 5.2 编排者的数字见下 | 成本页：`Split the work and hand the parts to lower-cost models`。测量见下 |
+| agent team 的队友 | `sonnet` | Claude Code 成本页：`Use Sonnet for teammates` |
+
+**官方的分工原则**（选型文章）：`Keep small models on work where a mistake is cheap to spot, like finding files, running tests and reading logs. Keep code edits and judgment calls on the main model.` 主模型越大，精简的主上下文越要紧：`Keep the expensive model's context for the decisions, and let cheaper subagents do the verbose reading.`
+
+**用户规则 3 在这张表上的取法**（用户规则，非官方；2026-11-10 确认。用户是 Ultra 订阅，要的是质量有保证、每周用量又撑得住。上表是官方给的选项，这张表是在其中取哪一个）：
+
+| 子智能体做什么 | 派发时传 | 取这一格的依据 |
+|---|---|---|
+| 搜索文件、读日志、做摘要、检查文档链接 | `model: "sonnet"`，effort 用它在 Claude Code 里的默认档 `medium` | 官方给的 `haiku` 或 `sonnet` 里取 `sonnet`。不再往上：官方把这类工作交给小模型的理由是错了容易发现、判断留在主模型 |
+| 批量工作，每份产出能逐份检查（提取、标注、核对） | 「大批量处理」表的第 1 步，没通过检查的走第 2 步 | 官方的 `Try Claude Haiku 5.5 first` 这里不取；两步的官方数字见那张表 |
+| 批量工作，每份要下判断、又写不出逐份的检查（逐文件审查、找缺陷） | 「大批量处理」表的第 1 步；用户明说要更高的准确度、主会话又是 Fable 5.2 时走第 3 步。没有失败信号，第 2 步用不上 | 成本页的缺陷搜索基准测的就是这类工作：Fable 5.2 带 Sonnet 5.5 子智能体，比 Fable 5.2 自己逐部分做低 3.2 到 7.5 分、成本少 54% 到 71%。交付说明里提这组数字 |
+| 改代码、下判断、最后的独立复核 | 不传 `model`（跟主会话）；复核另传 `effort: "high"` | 选型文章的分工原则：`Keep code edits and judgment calls on the main model` |
+| agent team 的队友 | `sonnet` | 和官方相同 |
+
+**官方测过什么**（成本页，内部缺陷搜索基准，工作量超出一个上下文窗口）：Opus 5.5 带 Sonnet 5.5 子智能体，比每部分一个默认档的 Opus 5.5 会话便宜约三分之一，分数相当；带 Haiku 5.5 子智能体时分数明显更低；把编排者换成 Fable 5.2，成本高 19%，分数相当。Fable 5.2 自己单独做（`low` 到 `high`），比它自己带 Sonnet 5.5 子智能体时高 3.2 到 7.5 分，成本是 2.2 到 3.4 倍。编码任务上的 Haiku 5.5 子智能体，成本页的结论是 `an alternative to lowering effort, not better`。
+
+**什么时候值得派**：官方测得委派只在两种情况下划算——有很长成本尾巴的例行工作（这种情况官方要求先测准确率和成本），和超出一个上下文窗口的工作。工作是一条前后依赖的链、或一个上下文装得下又没有长成本尾巴时，编排者模型自己用更低的 effort 更划算（在更早的模型上测过的每个案例里都是如此）；选型文章的说法是那种情况下规划和合并的花费比省下的多。Claude Code 文档：子智能体带来并行、把长输出挡在主会话外、和一双没看过过程的眼睛，`but not a smarter answer`。成本页对要不要搭配第二个模型的判据：先在现在的模型上扫 effort，`Build a pairing only if it beats the single model's whole curve of score against spend`。「Unhobbling agent harnesses」在 toy 客服基准上量过强制委派：规定查事实必须交给专门的子智能体（而不是只提供一个可用的），每张工单的成本高约 55%；它的建议是 `Avoid mandatory delegation`。
+
+**子智能体的 effort**：选型文章给搜索、读日志、做摘要这类子智能体的起步档是该模型的默认档。effort 页把子智能体列为 `low` 的例子，Fable 5.2 专页说 `low` 适合高吞吐工作里又快又聪明的子智能体。降档前先测：缺陷搜索基准上，Opus 5.5 单独做时 `low` 比 `medium` 低 34 分，Fable 5.2 单独做时 `low` 比 `high` 低 4.3 分、成本少 37%。
+
+### 大批量处理：批量子智能体的模型和档位
+
+**什么时候用**（用户规则 3 的适用范围，是用户定的，不是官方给的触发条件）：场景 A，主会话选的是 Fable 5.2 或 Opus 5.5，而起草前就能预判任务要并行派很多子智能体、按同一份口径做批量工作——读几十个文件或阅读包、给成百上千条内容提取 / 标注 / 核对。遇到这种任务直接写进 prompt，并在交付说明里点一句。
+
+**官方对这类工作怎么说**（成本页 "Orchestrator strategy"）：适合编排的是 `Work that fans out across genuinely independent files, documents, or cases, especially more than one context window of it`；做法是拆开、把各部分交给更便宜的模型，编排的那个模型负责 `Plans, dispatches, and synthesizes`。选型文章的说法是把代码编辑和判断留在主模型。官方同时测得两点，和用户的任务对得上时在交付说明里提：一个上下文装得下、又没有长成本尾巴的工作，编排者模型自己用更低的 effort 做更划算（在更早的模型上测得）；Fable 5.2 自己单独做的分数比带 Sonnet 5.5 子智能体的配置高（见上一小节的数字），拆出去换来的是成本。
+
+**批量子智能体用哪个模型和档位**（用户规则 3，2026-11-10 定。数字出自成本页的内部缺陷搜索基准：约 2200 万 token 的语料分成 201 个部分，在 Claude Managed Agents 上测，编排者 `high`、子智能体用各自模型的默认档。数字是平均 F1 和每次运行的成本）：
+
+| 步骤 | 派发时传 | 官方测到的 | 什么时候用 |
+|---|---|---|---|
+| 1 | `model: "sonnet"`、`effort: "high"` | Fable 5.2 编排、Sonnet 5.5 子智能体：0.833，$165。测量里 Sonnet 5.5 跑的是它在那个平台上的默认档 `high`；Claude Code 里它默认 `medium`，所以要显式传 | **默认**：整批先用这一档跑完 |
+| 2 | 不传 `model`（跟主会话）；主会话是 Fable 5.2 时 `effort: "medium"`，是 Opus 5.5 时 `effort: "high"` | 每部分一个会话：Fable 5.2 `medium` 0.877，$378；Opus 5.5 `high` 0.850，$236。这个基准没有测过子智能体和编排者用同一个模型的配置 | 只重跑第 1 步里没通过检查的那些。主会话是 Fable 5.2 时花的是 Fable 的每周额度 |
+| 3 | 整批都不传 `model`（跟主会话的 Fable 5.2）、`effort: "medium"`，用户要最高分时 `"high"` | Fable 5.2 自己每部分一个会话（不是带 Fable 5.2 子智能体）：`medium` 0.877，$378；`high` 0.909，$563 | 只在用户明说这批要比前两步更高的准确度、并且 Fable 的每周额度还够时。花的是 Fable 的每周额度 |
+
+- 第 2 步的做法出自成本页 "Re-run failures at higher effort"：产出能校验时，全量用低档跑、只把失败的用高档重跑；这里把同一做法用在模型上。它有两个前提：要有失败信号（`a checker that passes bad work lets those failures through`），所以 prompt 里必须带能逐份判定通过与否的检查；失败的那些要花两遍的时间
+- `haiku`、Fable 5.2 配 `low`、`opus` 配 `medium` 都不在这张表里，用户点名时照用。每一种为什么没取、重跑为什么交回主会话的模型而不是 `opus`、Ultra 上这几步各花哪一份额度、还有哪两处能再省，官方数字都在 `models.md`「批量子智能体：各步为什么这样取」；用户问到、或他的任务正好落在两种配置的分界上时再读
+- 主会话是 Opus 5.5 时：第 1 步相同（同一基准上 Opus 5.5 编排、Sonnet 5.5 子智能体是 0.831，$139，比 Opus 5.5 自己在 `high` 逐部分做（0.850，$236）低 1.9 分）；第 2 步跟主会话的 Opus 5.5，`high`；没有第 3 步
+- 表里的数字出自一项代码缺陷搜索基准，成本页说它的测量 `directional, not guarantees`。用户的任务和它差得远时，先拿几份在相邻两步上各试一遍再定（研究类任务上官方测得的方向相反，见 SKILL.md 第 2 节「研究类任务」那一条）
+- 最后的独立复核是验证工作：不传 `model`，让它跟主会话，`effort: "high"`（Claude Code 文档对 `high` 的描述是 `Work where verification matters or edge cases are likely`）
+- `xhigh` 只在测到质量提升时用；不要为了省把 Sonnet 5.5 降到 `medium`：成本页测得它在 SWE-bench Pro 子集上比 `high` 低约 7 分
+
+`model` 和 `effort` 这两个参数只对非 fork 的子智能体起作用：fork 跑在主会话的模型上，而 fork 模式默认开着，所以 prompt 里要写明这批工作派给非 fork 的子智能体（见下文 fork 那一条）。这批工作改用 dynamic workflow 跑时，让脚本给批量阶段写上表选定的模型（第 3 步不写，跟会话的模型）：workflows 页说，脚本给某个阶段写的模型算作每次调用传的那一项；workflow agent 的 effort：环境变量页写明 `CLAUDE_CODE_SUBAGENT_EFFORT` 给子智能体和 workflow agent 设默认档（2.1.315 及以上），workflows 页没有写脚本怎么按阶段定档。每次调用传 `effort` 需要 Claude Code 2.1.292 及以上；并发上限、子智能体出错或撞到用量上限时结果怎么回来，见本节后半「机制」。
+
+### 机制：模型怎么解析、effort、并发和出错时
 
 **模型按这个顺序定**（子智能体页 "Choose a model"）：
 
@@ -155,15 +209,15 @@ Claude 会就没定下来的部分提多选题，一直问到答案够写成 spe
 - 这个顺序从 v2.1.251 起成立，更早的版本里环境变量排在最前。三种情况下每次调用传的 `model` 不算数：开了 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 时，Claude 启动子智能体时不能传模型，定义里的 `model` 字段也被忽略；组织的 `availableModels` 白名单拦下的值会被换成别的模型；装了的 mod 在 `agent.spawn` hook 里设了模型时，用 mod 设的那个
 - 用 `/model` 切换主会话模型，也会影响之后启动的、继承主会话模型的子智能体
 - 想知道某个子智能体实际跑在哪个模型上，用 `/tasks`：它在子智能体那一行显示模型，设了 effort 的话也显示
-- **fork 不走这个顺序**。fork 继承整个对话，跑在主会话的模型上，和主会话共用 prompt cache；官方说，需要同样上下文的任务上它比全新的子智能体便宜。fork 模式默认开着（v2.1.302 起；交互式终端会话从 v2.1.232 起），开着时 Claude 可以自己把侧任务 fork 出去。所以主会话在 Fable 上时，fork 出去的任务也跑在 Fable 上。不想让 Claude 自己 fork：在 `permissions.deny` 里加 `"Agent(fork)"`，或把 `CLAUDE_CODE_FORK_SUBAGENT` 设为 `0`
+- **fork 不走这个顺序**。fork 继承整个对话，跑在父会话的模型上（主会话直接 fork 出去的就是主会话的模型，子智能体 fork 出去的是那个子智能体的模型），和父会话共用 prompt cache；官方说，需要同样上下文的任务上它比全新的子智能体便宜。fork 模式默认开着（v2.1.302 起；交互式终端会话从 v2.1.232 起），开着时 Claude 可以自己把侧任务 fork 出去。所以主会话在 Fable 上时，fork 出去的任务也跑在 Fable 上。不想让 Claude 自己 fork：在 `permissions.deny` 里加 `"Agent(fork)"`，或把 `CLAUDE_CODE_FORK_SUBAGENT` 设为 `0`
 
 **内置子智能体用什么模型**：
 
 | 子智能体 | 模型 |
 |---|---|
-| Explore | 主会话的模型。**主会话是 Fable 时**：用订阅、Console 账号或 `ANTHROPIC_BASE_URL` 网关连接的，跑在 `opus` 别名指向的模型上；在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry、Claude Platform on AWS 或 Claude apps gateway 上，留在主会话的模型 |
+| Explore | 父会话的模型（嵌套时是派出它的那个子智能体的模型）。**父会话是 Fable 时**：用订阅、Console 账号或 `ANTHROPIC_BASE_URL` 网关连接的，跑在 `opus` 别名指向的模型上；在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry、Claude Platform on AWS 或 Claude apps gateway 上，Explore 留在 Fable 上 |
 | Plan | 继承父会话，除非设了 `CLAUDE_CODE_SUBAGENT_MODEL` 并把它强制到每个子智能体上 |
-| general-purpose | 设了 `CLAUDE_CODE_SUBAGENT_MODEL` 且没有别的来源指定模型时用它，否则是主会话的模型 |
+| general-purpose | 设了 `CLAUDE_CODE_SUBAGENT_MODEL` 且没有别的来源指定模型时用它，否则是父会话的模型 |
 | statusline-setup / claude-code-guide | Sonnet / Haiku |
 | claude | 自己不指定模型；Claude 把它当子智能体派出时走上面的顺序 |
 
@@ -197,7 +251,7 @@ Claude Code 最佳实践另给了两种批量做法。一个大的机械改动�
 
 **出错和撞到用量上限时**（子智能体页 "API errors in subagents"）：子智能体因 API 错误结束——官方举的例子是 usage limit 或反复的服务器错误——会把失败回报给 Claude。前台子智能体如果已经产出了文字，Agent 工具返回这段部分输出，并注明它被打断、没做完；什么都没产出、或只产出了工具调用的，以 `Agent terminated early due to an API error` 失败。后台子智能体标记为失败，Claude 收到的消息里写明 API 错误并带上它最后的输出。错误消除后，让 Claude 重试，或用 `SendMessage` 续跑那个子智能体——续跑的子智能体保留完整的对话历史。内置的 Explore 和 Plan 结束时可能不给 Claude 续跑用的 ID，之后还要接着做的工作用 `general-purpose` 或自定义子智能体。子智能体的 transcript 独立于主会话保存，重启 Claude Code 后恢复同一个会话仍可续跑。
 
-**子智能体中途换了模型**：回报以 `⚠ This agent switched to <model> because its earlier model could not be used.` 开头，说明它是在 fallback 模型上跑完的（配置了 fallback model chain、且遇到链条覆盖的失败时会这样，例如它的模型不可用）。请求被安全分类器标记时，子智能体不会停下来问。有 fallback 模型可用时：`/config` 里选的是自动切换、或还没选过，这个请求在 fallback 模型上重跑，主会话的模型不变；选的是每次询问，子智能体以 `Agent terminated early due to an API error` 失败并带上拒绝信息。没有 fallback 模型可用时，两种选择下子智能体都以同样的方式失败。从 2.1.319 起，安全措施拦下一个子智能体之后，Claude 被告知的做法是用更窄的 prompt 重试或者告诉你，而不是自己去做那件事（changelog）。
+**子智能体中途换了模型**：回报以 `⚠ This agent switched to <model> because its earlier model could not be used.` 开头，说明它是在 fallback 模型上跑完的（配置了 fallback model chain、且遇到链条覆盖的失败时会这样，例如它的模型不可用）。请求被安全分类器标记时，子智能体不会停下来问。有 fallback 模型可用时：`/config` 里选的是自动切换、或还没选过，这个请求在 fallback 模型上重跑，主会话的模型不变；选的是每次询问，子智能体以 `Agent terminated early due to an API error` 失败并带上拒绝信息（2.1.318 之前，不管选哪种都在可用的 fallback 模型上重跑）。没有 fallback 模型可用时，两种选择下子智能体都以同样的方式失败。从 2.1.319 起，安全措施拦下一个子智能体之后，Claude 被告知的做法是用更窄的 prompt 重试或者告诉你，而不是自己去做那件事（changelog）。
 
 dynamic workflow 不一样：其中的 agent 撞到 claude.ai 用量上限时，运行暂停而不是让那个 agent 失败：撞到上限的 agent 等待重置，不再启动新的 agent，重置后运行自己继续（条件见 `models.md`「到了上限会怎样」）。
 
@@ -278,7 +332,7 @@ Claude Code 文档里两条和截断有关的写法提示：skill 列表里 `des
 
 | 模式 | 触发 | 适合 |
 |---|---|---|
-| **Standalone 独立** | 手动调用 | 不普遍适用的横切检查：安全扫描、无障碍审计、许可证核查 |
+| **Standalone 独立** | 手动调用 | 不普遍适用的横切检查：安全扫描、无障碍审计、整个仓库的许可证头核查 |
 | **Embedded 内嵌** | 在产出 skill 的流程里自动跑 | 只属于某个特定任务的检查 |
 | **Chained 串联** | 一个 skill 完成后调下一个 | 端到端交接；也是给**不可修改的 skill** 加验证的办法 |
 | **On every PR** | CI 上跑 | 把个人习惯变成团队基础设施，不再依赖作者自觉 |

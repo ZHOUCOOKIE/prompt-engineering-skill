@@ -55,7 +55,7 @@
 
 模型和 effort 在发送按钮旁的模型菜单里选，选哪一档按 SKILL.md 第 2 节。支持站对各档的说法：Low 和 Medium 适合例行任务，也让用量撑得更久；High 在质量和速度之间最均衡；Extra high 面向长时间的编码和 agentic 任务；Max 最彻底。每个模型的推荐档在菜单里标着 "Default"。
 
-同一篇文章按任务给的建议（"Choose the right settings for your task"）：日常任务用默认值就行，简单问题、基本的信息查询和一般的写作不需要额外的 effort，更低的 effort 让用量撑得更久；复杂任务提高 effort、打开 thinking，或两者都做；`For complex coding and agentic tasks on Opus 4.7 or newer, try Extra high (xhigh) first`；最难、对正确性要求最高的工作选 Max，并预期更长的响应时间；不管选哪种设置，把问题说具体。其中 xhigh 那一句和模型页不一致：Opus 5.5 和 Fable 5.2 的页面都把 `xhigh` 留给实测到提升的工作，Sonnet 5.5 和 Haiku 5.5 的页面也只在评测显示质量提升时才用 `xhigh`。这个 skill 按模型页来选（SKILL.md 第 2 节）；任务是复杂编码或 agentic 工作时，交付说明里把支持站这句话也告诉用户。
+同一篇文章按任务给的建议（"Choose the right settings for your task"）：日常任务用默认值就行，简单问题、基本的信息查询和一般的写作不需要额外的 effort，更低的 effort 让用量撑得更久；复杂任务提高 effort、打开 thinking，或两者都做；`For complex coding and agentic tasks on Opus 4.7 or newer, try Extra high (xhigh) first`；最难、对正确性要求最高的工作选 Max，并预期更长的响应时间；不管选哪种设置，把问题说具体。其中 xhigh 那一句和模型页不一致：Opus 5.5 和 Fable 5.2 的页面都把 `xhigh` 留给实测到提升的工作，Sonnet 5.5 和 Haiku 5.5 的页面也只在评测显示质量提升时才用 `xhigh`。这个 skill 按模型页来选（SKILL.md 第 2 节）；任务是复杂编码或 agentic 工作、这句话又会改变用户选的档位时，交付说明里把它也告诉用户。
 
 Anthropic 2026-11-12 的文章「Using Claude Opus 5.5 as your daily driver for knowledge work」对 Claude 应用里的知识工作另有几条：Opus 5.5 从默认的 Medium 起，`move up to High when Medium stalls`；结果不如预期时，先升 effort 再换模型（`try a higher effort first before moving up a model`）；发现自己把 Sonnet 5.5 推到 Extra high 或 Max 时，它的每任务成本已经接近 Opus 5.5，考虑换 Opus 5.5。它还点名了一种该删的旧写法：`Delete "think hard" and "think carefully."`——Opus 5.5 的思考始终开着，官方测试里删掉这类句子后回复开始得更早，质量没有明显下降。
 
@@ -125,8 +125,9 @@ Search for this information in a structured way. As you gather data, develop sev
 
 - **Sonnet 5.5**：有时凭训练知识作答，而搜一下就能发现细节已经变了。给了搜索工具时用片段 4.45，并删掉 prompt 里压制工具使用的话
 - **Haiku 5.5**：给了搜索工具就同时给当天日期，见片段 4.47
-- **Fable 5.2**：选型矩阵把多步深度研究列在它名下，但成本页在一项研究基准（DeepResearch Bench II，各自在 Messages API 的默认档：Fable 5.2 是 `high`，Opus 5.5 是 `medium`）上测得它的成本是 Opus 5.5 的 2.9 倍、分数低 1.9 分，官方的话是 `Measure what a more expensive model buys on your own workload`。交付说明里把这两条都告诉用户
+- **Fable 5.2**：选型矩阵把多步深度研究列在它名下，但成本页在一项研究基准（DeepResearch Bench II，各自在 Messages API 的默认档：Fable 5.2 是 `high`，Opus 5.5 是 `medium`）上测得它的成本是 Opus 5.5 的 2.9 倍、分数低 1.9 分，官方的话是 `Measure what a more expensive model buys on your own workload`。用户正在 Fable 5.2 和 Opus 5.5 之间选时，交付说明里把这两条都告诉他
 - **Opus 5.5**：Anthropic 的 Opus 5.5 使用文章建议在研究和分析类请求里加一句 `Mark anything you couldn't confirm, and say where you looked`
+- **用应用里的 Research 功能时，模型不由菜单决定**。支持站「Use research on Claude」：`Research runs on Claude Opus 5.5 and falls back to Claude Opus 4.8 when needed. It uses these models no matter which model you've selected for your chat.` 同一篇还写明：研究会话可能更快用掉用量上限；在手机上发起时只搜网页、不用连接器，而且不会有任何提示，要用连接器就在网页版或 Claude Desktop 里发起
 
 **允许它说不知道。** 下面这句出自 Anthropic 2025-11 那篇 prompt engineering 文章（"Give permission to Claude to express uncertainty" 一节的例子），不在文档页上：
 
@@ -203,4 +204,4 @@ Anthropic 的 Opus 5.5 使用文章（2026-09-22，写的是 Opus 5.5）里和�
 
 ## 信源
 
-本文件中关于 Claude 应用能力的描述，依据 support.claude.com 的「Claude Cowork and chat are one Claude」「Change the model, effort, and thinking settings」「Claude Fable models on your plan」「Usage limit best practices」和「How do usage and length limits work?」。prompt 技法部分依据官方 prompting best practices 和各模型的 prompting 专页，出自 Anthropic 文章的七处（2025-11 的 prompt engineering 文章三处、Opus 5.5 使用文章两处、选型文章一处、2026-11-12 的 Opus 5.5 知识工作文章一处）已在行内写明。产品能力会随版本变化，判断不准时以用户实际看到的界面为准。
+本文件中关于 Claude 应用能力的描述，依据 support.claude.com 的「Claude Cowork and chat are one Claude」「Change the model, effort, and thinking settings」「Claude Fable models on your plan」「Usage limit best practices」「How do usage and length limits work?」和「Use research on Claude」。prompt 技法部分依据官方 prompting best practices 和各模型的 prompting 专页，出自 Anthropic 文章的七处（2025-11 的 prompt engineering 文章三处、Opus 5.5 使用文章两处、选型文章一处、2026-11-12 的 Opus 5.5 知识工作文章一处）已在行内写明。产品能力会随版本变化，判断不准时以用户实际看到的界面为准。

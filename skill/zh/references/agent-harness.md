@@ -37,25 +37,26 @@ This is a very long task, so it may be beneficial to plan out your work clearly.
 - 版本与检查点 → git。现行模型尤其擅长用 git 跨会话追踪状态
 - 明确要求增量推进
 - 无人值守的运行另给它一个报告问题的工具。Anthropic 2026-12-08 的文章「Unhobbling agent harnesses」：`In unattended runs, give Claude a tool to report problems with its task or environment, such as a missing file, a credential that doesn't work, or a tool that fails without an error`
+- 给记忆写指令时，说清记忆是干什么用的，不规定怎么用。Anthropic 2026-11-06 的文章「The components of agent memory」：在 CL-Bench 上，只告诉 Claude 有一个记忆文件夹可用，就足以让 Opus 4.7 和 Opus 5 用好记忆；加一条 "record only failures" 这样的固定规则，两个模型都丢掉了记忆带来的很大一部分提升。文章对前沿模型的做法是 `we typically give simple guidance to create memory notes when a person asks them to or when something is clearly worth remembering, and we leave that judgment up to Claude`；它说引导对旧模型帮助最大（在 Opus 5 和更早的模型上测得；文章另写明 Opus 5.5 和 Sonnet 5.5 同样会把验证过的规则记进记忆）
 
 ## 上下文压缩感知
 
-如果你的 agent harness 会压缩上下文，或者允许把上下文存到外部文件（比如 Claude Code），最佳实践页建议在 prompt 里加上这段，让 Claude 据此行事。这段放在该页的 context awareness 一节下，该页现在的话是 `Only Claude Sonnet 4.5 and Claude Haiku 4.5 have context awareness`（Sonnet 4.5 已在 Anthropic 自营的平台上退役）。Context windows 页写明，别的模型都收不到那些注入的预算标签，要给模型一个明确的预算，在支持的模型上用 task budgets（beta）。所以把这段当作在那两个更早的模型上测得的。给现行模型用之前另看两条：Fable 5.2 专页说，harness 写进 prompt 的 token 预算会改变它花多少，建议去掉预算试一下；「Unhobbling agent harnesses」在一个 toy 客服基准上量过预算给得太小的一头——给一个 6,000 token 的预算并显示倒计时（没有任何东西强制这个上限），倒计时快用完时 Claude 停下来写交接笔记，每班最后五张工单只解决了 41%，同样的倒计时从 40,000 token 起算是 100%：
+如果你的 agent harness 会压缩上下文，或者允许把上下文存到外部文件（比如 Claude Code），最佳实践页建议在 prompt 里加上这段，让 Claude 据此行事。这段放在该页的 context awareness 一节下，该页现在的话是 `Only Claude Sonnet 4.5 and Claude Haiku 4.5 have context awareness`（Sonnet 4.5 已在 Anthropic 自营的平台上退役）。Context windows 页写明，别的模型都收不到那些注入的预算标签，要给模型一个明确的预算，在支持的模型上用 task budgets（beta）；Task budgets 页写明它是 `a soft hint, not a hard cap`，通过 Messages API 用，Claude Code 和 Cowork 上不支持，预算明显不够时模型可能直接不做、大幅缩小范围或提前停，遇到这种情况先把预算调大。所以把这段当作在那两个更早的模型上测得的。给现行模型用之前另看两条：Fable 5.2 专页说，harness 写进 prompt 的 token 预算会改变它花多少，建议去掉预算试一下；「Unhobbling agent harnesses」在一个 toy 客服基准上量过预算给得太小的一头——给一个 6,000 token 的预算并显示倒计时（没有任何东西强制这个上限），倒计时快用完时 Claude 停下来写交接笔记，每班最后五张工单只解决了 41%，同样的倒计时从 40,000 token 起算是 100%：
 ```
 Your context window will be automatically compacted as it approaches its limit, allowing you to continue working indefinitely from where you left off. Therefore, do not stop tasks early due to token budget concerns. As you approach your token budget limit, save your current progress and state to memory before the context window refreshes. Always be as persistent and autonomous as possible and complete tasks fully, even if the end of your budget is approaching. Never artificially stop any task early regardless of the context remaining.
 ```
 
 **怎么压缩才不触发 prefix check**（仅 API；preserved thinking 页）。在客户端裁剪——丢掉或摘要最老的几轮、原样保留最近的——是一种对历史的改动：被保留轮次里的 thinking 块是在被删内容还在的时候产生的，会通不过检查。不算改动的做法有三种：
 
-- **按需压缩**（compaction on demand，beta，`compact-2026-09-04`）：由一个单独的请求返回摘要，你把返回的块放在它概括的那些消息的位置上；被保留的轮次连同它们的 thinking 可以继续有效
-- **到 token 阈值时压缩**：上下文接近你设的阈值时，把更早的轮次摘要进一个 compaction 块；它的 `instructions` 参数可以放你自己的摘要 prompt
-- **context editing**：按规则清掉旧的工具结果
+- **按需压缩**（compaction on demand，beta，`compact-2026-09-04`）：由一个单独的请求返回摘要，你把返回的块放在它概括的那些消息的位置上；被保留的轮次连同它们的 thinking 可以继续有效，前提是「Compaction and preserved thinking」页列的三条都成立：压缩请求跑在有 preserved thinking 的模型上；被保留的轮次紧接在被摘要的消息之后、原样发送；`system` 和 `tools` 不变。Compaction 页的话：`Use on-demand compaction wherever it is available.`
+- **到 token 阈值时压缩**（beta，`compact-2026-01-12`）：输入 token 到了你设的触发值时，把更早的上下文摘要进一个 compaction 块，默认从 150,000 输入 token 起，触发值最低 50,000。它的 `instructions` 参数可以放你自己的摘要 prompt；自定义的 prompt 是整个替换默认 prompt，不是补充，官方建议在里面写明摘要必须保留什么，并叫模型写摘要时不要调工具。压缩之后你自己把更早的 assistant 轮次插回去的话，那些轮次的 thinking 在有些模型上通不过 prefix check
+- **context editing**（beta，`context-management-2025-06-27`）：按规则清掉旧的工具结果。Context editing 页说，多数用例里管理长对话上下文的主要手段是服务端 compaction，context editing 用在需要更细地控制清掉什么的场合
 
-压缩之后有两样东西不会自己延续（「Compaction and preserved thinking」页）：被摘要掉的那些轮次里的会话中 system 消息也被摘要了，它们的文字指令在替换之后不再生效；它们设的按消息 effort 也不再生效。要让某条指令或某个档位继续有效，在下一个请求里新的 `user` 消息之后，紧跟一条 `role: "system"` 消息再说一遍。
+按需压缩之后有两样东西不会自己延续（「Compaction and preserved thinking」页和按需压缩页）：被摘要掉的那些轮次里的会话中 system 消息也被摘要了，它们的文字指令在替换之后不再生效；它们设的按消息 effort 也不再生效。它们做的工具变更可以延续：压缩请求上发 `inline-tools-2026-09-15`，把返回的块原样发回，之后带着这个块的每个请求都发同一个 header。要让某条指令或某个档位继续有效，在下一个请求里新的 `user` 消息之后，紧跟一条 `role: "system"` 消息再说一遍。
 
-自己在客户端写摘要或裁剪时（「Compaction and preserved thinking」页 "When your code writes the summary"）：摘要或裁剪之后保留下来的轮次，里面的 thinking 会通不过 prefix check，因为它前面的消息已经被换掉了。两种处理：把这些轮次的 `thinking` 和 `redacted_thinking` 块去掉、其余的块留着，或者在带着它们的每个请求上发 `"drop_block"`；两种情况下 Claude 都是不带那段思考地读这些轮次，输出 token 可能变多。只发摘要加下一条指令、合成一条 user 消息时，没有更早的 thinking 被发回去，之后的 thinking 是有效的。要保住被保留轮次的 thinking，就让 API 来写摘要（上面的按需压缩）。同一组页面还说：每裁一次，保留轮次的 thinking 就再失效一次，所以少裁、一次裁一大段。
+自己在客户端写摘要或裁剪时（「Compaction and preserved thinking」页 "When your code writes the summary"）：摘要或裁剪之后保留下来的轮次，里面的 thinking 会通不过 prefix check，因为它前面的消息已经被换掉了。两种处理：把这些轮次的 `thinking` 和 `redacted_thinking` 块去掉、其余的块留着，或者在带着它们的每个请求上发 `"drop_block"`（Sonnet 5.5 和 Haiku 5.5 上它只在 adaptive thinking 下可用，别的 thinking 设置下只能去掉那些块）；两种情况下 Claude 都是不带那段思考地读这些轮次，输出 token 可能变多。只发摘要加下一条指令、合成一条 user 消息时，没有更早的 thinking 被发回去，之后的 thinking 是有效的。要保住被保留轮次的 thinking，就让 API 来写摘要（上面的按需压缩）。同一组页面还说：每裁一次，保留轮次的 thinking 就再失效一次，所以少裁、一次裁一大段。
 
-自己做摘要那一步用的指令，只发布在 Fable 5.1 专页上（在 Fable 5.1 上测得；Fable 5.2 的页面没有重刊）。同一页还说，Fable 5.1 的缓存读取是输入价的 2.5%，为省钱而提早压缩 `can be the wrong trade-off between cost and intelligence`，建议试试更晚的压缩点；Fable 5.2 的缓存读取是同样的倍率，但它的页面没有重述这条建议：
+自己做摘要那一步用的指令，下面这段出自 Fable 5.1 专页（在 Fable 5.1 上测得；Fable 5.2 的页面没有重刊）；阈值压缩页另给了一段更短的示例，多一条写摘要时不要调工具。Fable 5.1 专页还说，Fable 5.1 的缓存读取是输入价的 2.5%，为省钱而提早压缩 `can be the wrong trade-off between cost and intelligence`，建议试试更晚的压缩点；Fable 5.2 的缓存读取是同样的倍率，但它的页面没有重述这条建议：
 
 ```
 Summarize the transcript inside <summary></summary> tags. Include relevant information in the summary such that this conversation will be continued by a new context window without needing to redo work or be reprovided with relevant constraints or context. Be sure to preserve: (1) any difficulties or problems that came up, and how they were handled or resolved; (2) any possibilities, options, or approaches that were raised, tried, or set aside, and why; (3) anything that was asked for, decided, agreed, ruled out, or established as a preference, constraint, or boundary — stated exactly; (4) exactly where things stand now — what has been covered, settled, or completed so far; (5) anything still open, unresolved, promised, or expected to happen next; (6) specific details that would be hard to reconstruct — names, numbers, dates, exact wording, links or references — kept exactly. Be complete on these even at the cost of length; keep everything else concise. Weight the two voices differently: keep what the user said, asked for, shared, or established carefully and close to their own words; your own explanations and reasoning can be condensed much further, to what they concluded or produced — as long as nothing in the six items above is dropped.
@@ -101,9 +102,9 @@ Search for this information in a structured way. As you gather data, develop sev
 | Fable 5.2、Mythos 5.2 | 400 |
 | Opus 5.5、Sonnet 5.5、Haiku 5.5（Fable 5.1 也在这一行，从它迁移时用得上） | 可能返回 400，也可能不报错。不报错时失效的块照常到达模型、照常计费，模型基于已经变了的内容上的推理继续工作；官方要求两种情况都处理。在 Amazon Bedrock 和 Claude Models on Google Cloud（Google managed）上，400 适用于 2026-08-31 及之后才首次在该平台用 Claude 的账号或项目，更早的两种情况都可能 |
 
-设了 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`（beta，`thinking-binding-controls-2026-08-01`）则改为丢弃失效的块并继续，响应里的 `input_transformations` 会列出被丢的块。Fable 5.2 的迁移指南把它定位成修代码期间的权宜之计：丢块可能让输出 token 变多；Fable 5.2 专页说，在 Anthropic 的测试里每一轮都丢掉之前的思考时，模型会重新思考、多用输出 token，那是最坏的情况。对 Fable 5.2 的块来说（迁移指南：对 Fable 5.1 或 Opus 5.5 的块不算），通过 MCP connector 连接的服务器在下一个请求返回了不同的工具列表、而工具列表又没有固定时，也算一次改动；在 Claude API 上的修法是把服务器的工具列表固定下来。
+设了 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`（beta，`thinking-binding-controls-2026-08-01`）则改为丢弃失效的块并继续，响应里的 `input_transformations` 会列出被丢的块。Fable 5.2 的迁移指南把它定位成修代码期间的权宜之计：丢块可能让输出 token 变多；Fable 5.2 专页说，在 Anthropic 的测试里每一轮都丢掉之前的思考时，模型会重新思考、多用输出 token，那是最坏的情况。对 Fable 5.2 的块来说（迁移指南：对 Fable 5.1 或 Opus 5.5 的块不算），通过 MCP connector 连接的服务器在下一个请求返回了不同的工具列表、而工具列表又没有固定时，也算一次改动；在 Claude API 上的修法是把服务器的工具列表固定下来（beta，`mcp-client-2026-09-15`）。
 
-**所以 prompt 上的改动只在新会话里做**（Fable 5.2 和 Haiku 5.5 专页都这样写）：往 system prompt 里加文字、删掉 agent 带着的笔记和规则、改 tool description，都会改变前缀。会话中途要改指令，放进最新一轮，或追加一条会话中 system 消息。
+**所以 prompt 上的改动只在新会话里做**（Fable 5.2 和 Haiku 5.5 专页都这样写）：往 system prompt 里加文字、删掉 agent 带着的笔记和规则、改 tool description，都会改变前缀。会话中途要改指令，放进最新一轮，或在支持的平台上追加一条会话中 system 消息。
 
 **thinking 块还和产生它的模型绑定。** 换模型之后推理能不能跟过去，看目标模型读不读得了来源模型的块（Claude API；preserved thinking 页的表）：
 
@@ -116,7 +117,7 @@ Search for this information in a structured way. As you gather data, develop sev
 
 要点是只有 Fable 5.2 和 Mythos 5.2 读得了 Fable 5.2 的块：路由、客户端重试或拒绝后的 fallback 把对话从 Fable 5.2 换到别的模型——包括它自己的 fallback 目标 Opus 4.8 和 Opus 5——之后的轮次就没有它的推理了。请求里带了目标模型读不了的块时，API 会在模型看到之前丢掉它，请求照常成功，被丢掉的块不计费；切换后的第一轮成本和延迟可能更高。Fable 5.2、Mythos 5.2、Sonnet 5.5、Haiku 5.5 产生的块还和产生它的账号绑定，只在那个账号或与它关联的账号里有效，换到别的账号回放时同样会被丢掉。
 
-会踩到 prefix check 的改动，大多也会重置缓存——注入又删除每轮提醒、就地摘要旧轮次、会话中途改 system prompt——修法也一样：提醒用 turn-scoped system message，改指令和工具用会话中 system 消息和工具变更而不是重写 `system` 或 `tools`，裁剪上下文交给上面那三种不算改动的做法。
+会踩到 prefix check 的改动，大多也会重置缓存——注入又删除每轮提醒、就地摘要旧轮次、会话中途改 system prompt。提醒和改指令这两类的修法两头都管：提醒用 turn-scoped system message，改指令和工具用会话中 system 消息和工具变更而不是重写 `system` 或 `tools`。裁剪上下文交给上面那三种做法，它们不会让 thinking 块失效，但每次触发时仍要重写缓存：context editing 页说清掉内容会让缓存的前缀失效，要一次清掉足够多才值得；阈值压缩页说摘要是要重新写进缓存的新内容。
 
 ## 什么时候该把 bash 动作提升为专用工具
 

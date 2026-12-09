@@ -6,7 +6,7 @@
 >
 > - **Opus 5 page**: 4.2–4.5 and 4.10. The Opus 5.5 page does not republish them, but says `Existing Claude Opus 5 prompts should perform well without changes, and the patterns in Prompting Claude Opus 5 remain a reasonable starting point`.
 > - **Sonnet 5 page**: 4.16 and 4.25. The Sonnet 5.5 page does not republish them, but says `Existing Claude Sonnet 5 prompts should perform well without changes, and the patterns in Prompting Claude Sonnet 5 remain a reasonable starting point`.
-> - **Fable 5.1 page**: 4.18, 4.26–4.30, and the Fable 5.1 blocks in 4.3, 4.6, 4.9 and 4.13. **Fable 5 page**: 4.17, 4.19–4.24 and the Fable 5 variant in 4.6. The Fable 5.2 page republishes none of them, and has no line saying that existing prompts need no changes; what it says is to review your prompts when you migrate (see `models.md`). So every one of these entries is labeled *measured on Fable 5.1* or *measured on Fable 5*; re-check it on your own evals before you use it on Fable 5.2. Where the Fable 5.2 page gives new wording for the same problem, the entry points to it.
+> - **Fable 5.1 page**: 4.18, 4.26–4.30, and the Fable 5.1 blocks in 4.3, 4.6, 4.9 and 4.13. **Fable 5 page**: 4.17, 4.19–4.24 and the Fable 5 variant in 4.6. The Fable 5.2 page republishes none of them verbatim (its opening-and-recap text in 4.3 differs from the Fable 5.1 one only in punctuation), and has no line saying that existing prompts need no changes; what it says is to review your prompts when you migrate (see `models.md`). So every one of these entries is labeled *measured on Fable 5.1* or *measured on Fable 5*; re-check it on your own evals before you use it on Fable 5.2. Where the Fable 5.2 page gives new wording for the same problem, the entry points to it.
 
 ## Contents
 
@@ -147,7 +147,7 @@ The Sonnet 5.5 page has one more step: remove older instructions such as `hold a
 Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own — what you found, what you did, and what's next — so a reader who only sees the last message has the full picture.
 ```
 
-The same page has one more sentence, for products that collapse or hide tool output (otherwise the model may run commands to show the user output that the UI never displays; deliver it as a turn-scoped system message). The Fable 5.2 page does not republish it:
+The same page has one more note, for products that collapse or hide tool output (otherwise the model may run commands to show the user output that the UI never displays; deliver it as a turn-scoped system message). The Fable 5.2 page does not republish it:
 
 ```
 Only you see that command's output — the user's terminal shows at most a few lines of it. If the user needs to read any of it, put it in your reply.
@@ -712,7 +712,7 @@ The second paragraph can be used on its own: Sonnet 5.5 tends to add tests, docu
 
 ### 4.42 No self-started review rounds at `xhigh`/`max` (Sonnet 5.5)
 
-At these two levels, Sonnet 5.5 may start its own rounds of review and verification after it completes a task, and send them to subagents when the harness provides them; it may also make related fixes along the way. This is rare when routine work runs at `high` or below. If you want the thoroughness of the higher levels, but directed at the task itself:
+At these two levels, Sonnet 5.5 may start its own rounds of review and verification after it completes a task, sometimes with subagents if the harness provides them; it may also make related fixes along the way. This is rare when routine work runs at `high` or below. If you want the thoroughness of the higher levels, but directed at the task itself:
 
 ```
 When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.

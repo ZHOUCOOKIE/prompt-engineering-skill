@@ -6,7 +6,7 @@
 >
 > - **Opus 5 页面**：4.2–4.5 和 4.10。Opus 5.5 页面没有重刊，但写明 `Existing Claude Opus 5 prompts should perform well without changes, and the patterns in Prompting Claude Opus 5 remain a reasonable starting point`。
 > - **Sonnet 5 页面**：4.16 和 4.25。Sonnet 5.5 页面没有重刊，但写明 `Existing Claude Sonnet 5 prompts should perform well without changes, and the patterns in Prompting Claude Sonnet 5 remain a reasonable starting point`。
-> - **Fable 5.1 页面**：4.18、4.26–4.30，以及 4.3、4.6、4.9、4.13 里的 Fable 5.1 块。**Fable 5 页面**：4.17、4.19–4.24 和 4.6 里的 Fable 5 变体。Fable 5.2 的页面没有重刊其中任何一段，也没有说现有 prompt 无需修改的话；它写的是迁移时要复查 prompt（见 `models.md`）。所以这些条目一律标为「在 Fable 5.1 上测得」或「在 Fable 5 上测得」，用在 Fable 5.2 上之前先在自己的评测上复核。同一问题 Fable 5.2 页面给了新措辞的，条目里会指过去。
+> - **Fable 5.1 页面**：4.18、4.26–4.30，以及 4.3、4.6、4.9、4.13 里的 Fable 5.1 块。**Fable 5 页面**：4.17、4.19–4.24 和 4.6 里的 Fable 5 变体。Fable 5.2 的页面没有逐字重刊其中任何一段（4.3 里它的开场与收尾那段和 Fable 5.1 的只差标点），也没有说现有 prompt 无需修改的话；它写的是迁移时要复查 prompt（见 `models.md`）。所以这些条目一律标为「在 Fable 5.1 上测得」或「在 Fable 5 上测得」，用在 Fable 5.2 上之前先在自己的评测上复核。同一问题 Fable 5.2 页面给了新措辞的，条目里会指过去。
 
 ## 目录
 
@@ -147,7 +147,7 @@ Sonnet 5.5 页面多一步：删掉 `hold all findings for the final response` �
 Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own — what you found, what you did, and what's next — so a reader who only sees the last message has the full picture.
 ```
 
-同一页还有一句，用在产品会折叠或隐藏工具输出的时候（否则模型可能跑命令去给用户展示界面根本不显示的输出；用 turn-scoped system message 传）。Fable 5.2 页面没有重刊：
+同一页还有一段提醒，用在产品会折叠或隐藏工具输出的时候（否则模型可能跑命令去给用户展示界面根本不显示的输出；用 turn-scoped system message 传）。Fable 5.2 页面没有重刊：
 
 ```
 Only you see that command's output — the user's terminal shows at most a few lines of it. If the user needs to read any of it, put it in your reply.
@@ -706,7 +706,7 @@ When the work the user asked for is done and checked, stop and report. Don't add
 
 ### 4.42 `xhigh`/`max` 下不自行开复查轮（Sonnet 5.5）
 
-在这两档，Sonnet 5.5 做完任务后可能自己开几轮复查和验证，harness 提供子智能体时还会派出去，也可能顺手做相关修复。例行工作跑在 `high` 及以下就很少见。想要高档位的细致、又想让它用在任务本身：
+在这两档，Sonnet 5.5 做完任务后可能自己开几轮复查和验证，harness 提供子智能体时有时还会派出去，也可能顺手做相关修复。例行工作跑在 `high` 及以下就很少见。想要高档位的细致、又想让它用在任务本身：
 
 ```
 When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
