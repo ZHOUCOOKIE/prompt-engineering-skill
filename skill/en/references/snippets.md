@@ -2,7 +2,7 @@
 
 > Every English snippet below **except 4.1** is **verbatim text from Anthropic's official documentation**; 4.1 is a decision table, not a quotation. The best practices page wraps its blocks at a fixed column width; except in 4.13, those line wraps are joined here, with no change to the words. Every quoted entry links to the page it came from, so you can check it against the original — the docs change, so treat the live page as authoritative.
 >
-> **Each entry is labeled with the model page it was published on.** The snippets from the four current models' own pages (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) are the matching blocks in 4.3 and 4.31–4.50. From the best practices page come 4.7, 4.8, 4.11, 4.12, 4.14, 4.15, 4.51 and 4.52, and the general blocks in 4.6, 4.9, 4.10 and 4.13; the page says a few of these were written for earlier models, and those entries say so. Entries from predecessors' model pages are stated only on a predecessor's page and are handled as the second of the three categories at the top of `models.md` (labeled with the model they were measured on; the tables in `models.md` list only the behaviors that carry a prescription, not every entry), except 4.18 and the two Fable blocks in 4.6: the Fable 5.2 pages describe the same matter differently, so those are not offered as advice for Fable 5.2 (see `models.md`). By page:
+> **Each entry is labeled with the model page it was published on.** The snippets from the four current models' own pages (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) are the matching blocks in 4.3 and 4.31–4.50. From the best practices page come 4.7, 4.8, 4.11, 4.12, 4.14, 4.15, 4.51, 4.52 and 4.53, and the general blocks in 4.6, 4.9, 4.10 and 4.13; the page says a few of these were written for earlier models, and those entries say so. Entries from predecessors' model pages are stated only on a predecessor's page and are handled as the second of the three categories at the top of `models.md` (labeled with the model they were measured on; the tables in `models.md` list only the behaviors that carry a prescription, not every entry), except 4.18 and the two Fable blocks in 4.6: the Fable 5.2 pages describe the same matter differently, so those are not offered as advice for Fable 5.2 (see `models.md`). By page:
 >
 > - **Opus 5 page**: 4.2–4.5 and 4.10. The Opus 5.5 page does not republish them, but says `Existing Claude Opus 5 prompts should perform well without changes, and the patterns in Prompting Claude Opus 5 remain a reasonable starting point`.
 > - **Sonnet 5 page**: 4.16 and 4.25. The Sonnet 5.5 page does not republish them, but says `Existing Claude Sonnet 5 prompts should perform well without changes, and the patterns in Prompting Claude Sonnet 5 remain a reasonable starting point`.
@@ -11,12 +11,12 @@
 ## Contents
 
 - How to use these
-- Snippet index — the table of contents for 4.1–4.52
-- The snippets, 4.1–4.52
+- Snippet index — the table of contents for 4.1–4.53
+- The snippets, 4.1–4.53
 
 ## How to use these
 
-**These are the official pages' own wording.** Anthropic presents many of them as starting points you can adjust. For example, the Fable 5.2 page says of 4.37 `Treat the text as a starting point, and keep that distinction when you adapt it to your application` and of 4.40 `adjust it to your readers and your product`; the Opus 5.5 page says of 4.31 `you might need to adapt it for your own application`; the Sonnet 5.5 and Haiku 5.5 pages say of 4.46 `add this paragraph, or one like it`. The entries named here carry that note. In the other direction, 4.51 is one that the official page says to use `exactly as written`.
+**These are the official pages' own wording.** Anthropic presents many of them as starting points you can adjust. For example, the Fable 5.2 page says of 4.37 `Treat this as a starting point and adapt the prompt further for your use case` and of 4.40 `adjust it to your readers and your product`; the Opus 5.5 page says of 4.31 `you might need to adapt it for your own application`; the Sonnet 5.5 and Haiku 5.5 pages say of 4.46 `add this paragraph, or one like it`. The entries named here carry that note. In the other direction, 4.51 is one that the official page says to use `exactly as written`, and 4.53 one it says to copy `word for word`.
 
 **Entries with a block per model**: 4.3, 4.6, 4.9, 4.10, 4.13, 4.15 and 4.51 each carry blocks split by model, and each model-specific block is labeled with its model; take the one for your target model. The Fable 5.1 page asks for the two blocks in 4.18 to be used together.
 
@@ -80,6 +80,7 @@
 | 4.50 | Keeping a chatbot to its system prompt (Haiku 5.5) | [Prompting Claude Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) |
 | 4.51 | Children's medicine dosing (a block per model; the official page says to use it verbatim) | [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
 | 4.52 | Cleaning up temporary files | [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
+| 4.53 | Payments, account numbers and financial records | [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
 
 ---
 
@@ -88,7 +89,7 @@
 | Goal | Give examples? | Basis |
 |---|---|---|
 | Lock output **format, tone, or structure** (a fixed JSON shape, a fixed voice) | **Yes** — 3–5, diverse, wrapped in `<example>` | Official docs: "Examples are one of the most reliable ways to steer Claude's output format, tone, and structure" |
-| Demonstrate a **reasoning pattern** | Worked examples — present each as the problem, the method to apply, and the expected answer; they shape how the model approaches similar problems in its own thinking blocks. Do not build in a `<thinking>` section for it to fill in: on Fable 5.2, Opus 5.5 and Sonnet 5.5 that can draw a `reasoning_extraction` refusal (see SKILL.md 3.9) | Official docs |
+| Demonstrate a **reasoning pattern** | Worked examples — present each as the problem, the method to apply, and the expected answer; they shape how the model approaches similar problems in its own thinking blocks. Do not build in a `<thinking>` section for it to fill in: on all four current models that can draw a `reasoning_extraction` refusal (see SKILL.md 3.9) | Official docs |
 
 Requirements when you do give them: relevant (mirror the actual use case), diverse (cover edge cases and vary enough that Claude does not pick up unintended patterns), structured (wrapped in `<example>` / `<examples>` tags).
 
@@ -106,7 +107,7 @@ Keep outputs reasonably concise.
 </tone_preference>
 ```
 
-> The length finding is published on the Opus 5 page and is not restated on the Opus 5.5 page, and officially Opus 5.5 `tends to complete the same task with fewer tokens` than Opus 5. On Opus 5 and Fable 5.2, set length through the prompt, not through effort: the Opus 5 page states that lowering effort does not reliably shorten visible output, and the Fable 5.2 page says `Effort barely changes how long the model's replies are. To change the length and tone of a reply, use your prompt.` The Sonnet 5.5 and Haiku 5.5 pages say thinking and replies get much longer at `xhigh` and `max`; the Opus 5.5 page does not address the effect of effort on reply length (the effort page says that, in general, effort affects all tokens in the response).
+> The length finding is published on the Opus 5 page and is not restated on the Opus 5.5 page, and officially Opus 5.5 `tends to complete the same task with fewer tokens` than Opus 5. On Opus 5 and Fable 5.2, set length through the prompt, not through effort: the Opus 5 page states that lowering effort does not reliably shorten visible output, and the Fable 5.2 page says `Effort has little effect on the length of assistant turn responses. Use prompting to change the length and tone of replies.` The Sonnet 5.5 and Haiku 5.5 pages say thinking and replies get much longer at `xhigh` and `max`; the Opus 5.5 page does not address the effect of effort on reply length (the effort page says that, in general, effort affects all tokens in the response).
 
 ### 4.3 Controlling agent narration cadence
 
@@ -118,22 +119,16 @@ Before your first tool call, say in one sentence what you're about to do. While 
 
 > The same applies in the other direction, when you want more narration or a different style. In the Opus 5 page's words: `Positive examples of the communication style you want tend to be more effective than instructions about what not to do.`
 
-**Too little narration, so the client looks silent (Fable 5.2, Opus 5.5, Sonnet 5.5).** The three models' pages say the same thing: the updates the model writes between tool calls come back as progress-update `thinking` blocks (on Sonnet 5.5, the ones longer than a sentence or two), whose text is empty at the default `thinking.display: "omitted"`. So a client that renders only `text` blocks can look silent through a long agentic turn, and no error is raised. The Fable 5.2 page also says that the model sometimes writes little user-facing text during long runs of tool calls, and might make its first tool call without saying what it is about to do. The levers the three pages give:
+**Too little narration, so the client looks silent (Fable 5.2, Opus 5.5, Sonnet 5.5).** The three models' pages say the same thing: the updates the model writes between tool calls come back as progress-update `thinking` blocks (on Sonnet 5.5, the ones longer than a sentence or two), whose text is empty at the default `thinking.display: "omitted"`. So a client that renders only `text` blocks can look silent through a long agentic turn (the Opus 5.5 and Sonnet 5.5 what's-new pages say this happens with no error). The Fable 5.2 page also says that the model sometimes writes little user-facing text during long runs of tool calls, and might make its first tool call without saying what it is about to do. The levers the three pages give:
 
 1. **Check first that your client receives them.** Set `display: "updates"` (beta, `thinking-display-updates-2026-08-18` header) to get a summary of each update, or `"summarized"` to get summarized reasoning as well, then render the non-empty `thinking` blocks. On Sonnet 5.5 with `between_tools`, do not send `display`: the notes already come back with their summary text, and `between_tools` takes no other field, so sending `display` with it returns a 400 error
-2. **For content the user must receive verbatim** (a code snippet partway through a long turn, say), give the model a simple send-to-user tool and tell it to reserve the tool for that content (4.23; Opus 5.5 and Sonnet 5.5 pages). Declare this tool in `tools` from the **first** request of the session
+2. **For content the user must receive verbatim** (a code snippet partway through a long turn, say), give the model a send-to-user tool and tell it to reserve the tool for that content (4.23; Opus 5.5 and Sonnet 5.5 pages). Declare this tool in `tools` from the **first** request of the session
 3. **Have the harness ask.** With `display: "updates"` or `"summarized"` set, count consecutive tool-calling steps that give the user nothing to read; after several in a row (the Opus 5.5 and Sonnet 5.5 pages give five as the example), append the sentence below after the latest tool results as a turn-scoped system message (`clear_at: "next_user_message"`; beta, `mid-conversation-system-clear-at-2026-08-21`). Once a reminder is appended, leave it in `messages`; do not delete or reword it, because that edits an earlier turn and invalidates the thinking blocks after it. The Opus 5.5 and Sonnet 5.5 pages also say: if the turn stays quiet, stop after two or three. The Sonnet 5.5 page adds a caution: frequent harness text after tool results can lead the model to treat that text as a possible prompt injection, and if you see that reaction to a reminder, send it less often
 
-The Fable 5.2 page's wording (in Anthropic's testing on multi-turn coding tasks, it roughly halved the longest silent stretch, with no noticeable increase in tokens or time):
+The three models' pages give the same sentence (in Anthropic's testing on multi-turn coding tasks on Fable 5.2, it roughly halved the longest silent stretch, with no noticeable increase in tokens or time; on agentic coding tasks on Opus 5.5, it roughly halved the share of tasks with a long silent stretch, with no measurable change in cost; on Sonnet 5.5, at `high` effort with a tool for sending the user a message available, the reminder led the model to update the user more often and shortened its longest silent stretches, with no measurable change in task quality):
 
 ```
 The user hasn't heard from you in a while: say in a few words what you're doing, then continue.
-```
-
-The Opus 5.5 and Sonnet 5.5 pages' wording (one punctuation mark different from the above; in Anthropic's testing on agentic coding tasks on Opus 5.5, it roughly halved the share of tasks with a long silent stretch, with no measurable change in cost; on Sonnet 5.5, at `high` effort with a tool for sending the user a message available, the reminder led the model to update the user more often and shortened its longest silent stretches, with no measurable change in task quality):
-
-```
-The user hasn't heard from you in a while — say in a few words what you're doing, then continue.
 ```
 
 4. **For an opening line, brief updates along the way, and a closing recap**, say so in the system prompt. The Fable 5.2 page's wording (in Anthropic's testing on coding tasks, the model spoke before its first tool call every time; output tokens per task rose by about 20%; use it where a human is directly in the loop, and to get the most updates, pair it with the reminder above):
@@ -144,7 +139,7 @@ Before you start, say in a line what you're about to do; brief updates while you
 
 5. **If you cannot change the harness, or your platform has no mid-conversation system messages**, the Fable 5.2 page gives a one-sentence system prompt line; see 4.39
 
-The Sonnet 5.5 page has one more step: remove older instructions such as `hold all findings for the final response`. The Fable 5.2 page's caveat: even with the reminder and the opening-and-recap text together, expect several tool calls between updates; in long-running asynchronous tasks where the user is not watching each step, those gaps matter less.
+The Sonnet 5.5 page has one more step: remove older instructions such as `hold all findings for the final response`. The Fable 5.2 page's caveat: even with the reminder and the opening-and-recap text together, expect several tool calls between updates; the page says Fable 5.2 works well on long-running asynchronous tasks and recommends it for work where nobody needs frequent updates.
 
 **Blocks measured on Fable 5.1.** The Fable 5.1 page's opening-and-recap text differs from the Fable 5.2 wording above only in punctuation:
 
@@ -192,7 +187,7 @@ Avoid over-engineering. Only make changes that are directly requested or clearly
 Don't add features, refactor, or introduce abstractions beyond what the task requires. A bug fix doesn't need surrounding cleanup and a one-shot operation usually doesn't need a helper. Don't design for hypothetical future requirements: do the simplest thing that works well. Avoid premature abstraction and half-finished implementations. Don't add error handling, fallbacks, or validation for scenarios that cannot happen. Trust internal code and framework guarantees. Only validate at system boundaries (user input, external APIs). Don't use feature flags or backwards-compatibility shims when you can just change the code.
 ```
 
-**Fable 5.1 block** (measured on Fable 5.1; Fable 5.1 page, "Keep changes and tests to what the task asks for" section). The tendency the Fable 5.1 page describes: when asked to implement an open-ended feature, it delivers what was asked *and sometimes more* — it might fix nearby code, extend behavior the task did not mention, or commit more test files than the change warrants. In Anthropic's testing on Fable 5.1, with this instruction unrequested additions and committed test code dropped substantially, with no measurable change in task success. **The Fable 5.2 page describes a different default**: when the prompt does not say who owns the code, it tends to report nearby problems rather than fix them; once you add the ownership sentence in 4.38 it makes some unrequested changes, and that page states that scope-limiting rules elsewhere in the prompt do not cancel the ownership sentence:
+**Fable 5.1 block** (measured on Fable 5.1; Fable 5.1 page, "Keep changes and tests to what the task asks for" section). The tendency the Fable 5.1 page describes: when asked to implement an open-ended feature, it delivers what was asked *and sometimes more* — it might fix nearby code, extend behavior the task did not mention, or commit more test files than the change warrants. In Anthropic's testing on Fable 5.1, with this instruction unrequested additions and committed test code dropped substantially, with no measurable change in task success. **The Fable 5.2 page describes a different default**: when the prompt does not say who owns the code, it tends to add to the existing structure; once you add the ownership sentence in 4.38 it makes some unrequested changes, and that page states that scope-limiting rules elsewhere in the prompt do not cancel the ownership sentence:
 
 ```
 If, while working or testing, you find a pre-existing bug, a performance concern, or behavior the task doesn't mention, don't fix, optimize or extend it in this change unless the requested behavior cannot work without it; report it as a follow-up in your summary. Where the task is ambiguous, implement the reading its wording and the surrounding code most directly support, state that assumption in your summary, and don't build for the other readings as well. Verify your work however you like; scratch scripts and quick checks need not be kept. Commit tests only where the task asks for them or this repository already keeps tests for this kind of change, sized like the neighboring test files — roughly one focused test per stated behavior — and don't turn scratch checks into additional permanent test files. This is about extras only: implement every behavior the task asks for, completely.
@@ -426,7 +421,7 @@ Reflect on the previous sessions we've had together. Use subagents to identify c
 
 A long-running async agent needs a channel that puts content in front of the user verbatim **without ending the turn**. Tool inputs are never summarized, so the content arrives intact. The tool definition and the system-prompt line below are from the Fable 5 page ("Create a send-to-user tool"), measured on Fable 5; neither the Fable 5.1 page nor the Fable 5.2 page republishes them.
 
-**The Opus 5.5 page prescribes the same move in prose** (so does the Sonnet 5.5 page): `if the model might need to hand the user something verbatim partway through a long turn, such as a code snippet, give it a simple tool for sending the user a message and tell it to reserve the tool for that content.` It adds one hard requirement — **declare the tool in `tools` from the first request of the session**, because adding it later edits the conversation's prefix and invalidates earlier thinking blocks.
+**The Opus 5.5 page prescribes the same move in prose** (so does the Sonnet 5.5 page): `if the model might need to hand the user something verbatim partway through a long turn, such as a code snippet, give it a tool for sending the user a message and tell it to reserve the tool for that content.` It adds one hard requirement — **declare the tool in `tools` from the first request of the session**, because adding it later edits the conversation's prefix and invalidates earlier thinking blocks.
 
 Check first that the model's own progress updates reach your client (see 4.3) — this tool is for content that must arrive verbatim, not for routine narration.
 
@@ -568,7 +563,7 @@ A standing instruction from the user, the person you are working for. It is abou
 In workflow automation across several connected apps — email, documents, spreadsheets, CRM records — the information a task depends on often sits somewhere the request does not mention: a policy in an old email thread, a rule on another spreadsheet tab, a note on a customer record. Opus 5.5 tends to get to work quickly, and on loosely specified tasks it helps to have it look around first. One sentence in the system prompt:
 
 ```
-Before taking any action, explore broadly with tool calls: list and open the emails, documents, spreadsheet tabs and records across the available apps that could be relevant to this task, including ones the task does not explicitly mention, and use what you find.
+Before taking any action, explore broadly with tool calls: list and open the emails, documents, spreadsheet tabs, and records across the available apps that could be relevant to this task, including ones the task does not explicitly mention, and use what you find.
 ```
 
 In Anthropic's testing on multi-app automation tasks, Opus 5.5 completed noticeably more of them correctly with this instruction, at both `medium` and `max` effort, at the cost of slightly more tool calls and tokens. **Because it tells the model to act on what it finds, keep untrusted content out of the records it searches.**
@@ -583,7 +578,7 @@ Opus 5.5 is highly responsive to information about elapsed time, and in a multi-
 elapsed 340s / 1200s
 ```
 
-The model paces its work to finish inside the budget and usually finishes well before it, so **set the budget somewhat above the time you actually want spent** and tune it on a sample of your own tasks.
+The model paces its work to finish inside the budget and can finish well before it, so **set the budget somewhat above the time you actually want spent** and tune it on a sample of your own tasks.
 
 **If you cannot predict a sensible budget**, show the elapsed time alone and add one sentence to the system prompt:
 
@@ -656,25 +651,25 @@ If you notice yourself inviting the user to redirect you or offering to wait, in
 If someone clearly decided something is a hard blocker, such as a file marked not to be touched, access that was intentionally withheld, or a safety guardrail, leave it alone, say plainly what you found, and look for another safe way to finish the task. Stopping before the task is complete is very rarely merited, as in when the task can't move forward without user input, or where the blocker is deliberate and should not be worked past. This does not override the need for confirmation on risky or destructive actions.
 ```
 
-The text separates two kinds of obstacle: ordinary obstacles (errors, timeouts, failing tools) are diagnosed first and then worked through; blockers someone set deliberately (a file marked not to be touched, access that was intentionally withheld, a safety guardrail) are left alone and reported plainly. In the official words: `Treat the text as a starting point, and keep that distinction when you adapt it to your application.`
+The text tells Claude that ordinary obstacles (errors, timeouts, failing tools) are to be diagnosed and worked through, and that deliberate blockers (such as a file marked not to be touched) are to be left alone and reported. In the official words: `Treat this as a starting point and adapt the prompt further for your use case.`
 
-Anthropic replayed recorded sessions from an agentic coding product at `medium`: with a version of this text, about half as many sessions ended with doable work left; most endings that ask permission or offer to continue went away, but endings that list what remains and then stop did not; output tokens rose by about 30%. Because the model asks less often, **keep your own confirmation step for risky or irreversible actions**.
+Anthropic replayed recorded sessions from an agentic coding product at `medium`: with a version of this text, about half as many sessions ended with unfinished work that could have been continued; most endings that ask permission or offer to continue went away, but endings that list what remains and then stop did not; output tokens rose by about 30%. Because the model asks less often, **keep your own confirmation step for risky or irreversible actions**.
 
-Two points on approvals from the same section: when you tell it to continue, say what you want it to do rather than replying only "continue" (the official example: `Yes, run the migration on the staging database`); and approval rules in the system prompt should name the exact actions they cover, because the model applies them as written.
+Two points on approvals from the same section: when you tell it to continue, say what you want it to do rather than replying only "continue" (the official example: `Yes, run the migration on the staging database`); and approval rules in the system prompt should name the exact actions they cover (the official words: `be specific about the actions you want double-checked`).
 
 ### 4.38 Saying who owns the code (Fable 5.2)
 
-Fable 5.2 responds closely to what the prompt says about who owns the code. In Anthropic's testing on small coding tasks, when the prompt said nothing about ownership or presented the code base as someone else's, the model tended to add to the existing structure, even when that repeated existing code, and to report nearby problems without fixing them. If you want it to improve the structure as it works, say that the code is its own:
+Fable 5.2 responds closely to what the prompt says about who owns the code. In Anthropic's testing on small coding tasks, when the prompt said nothing about ownership or presented the code base as someone else's, the model tended to add to the existing structure, even when that duplicated existing code. If you want it to improve the structure as it works, say that the code is its own:
 
 ```
-This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
 ```
 
-In Anthropic's testing, the model merged repeated code in about half of the tries with this sentence, and in under a tenth without it. The rate varied by task. The result held when the sentence sat inside a long system prompt. The requested feature worked nearly every time either way.
+In Anthropic's testing on small coding tasks, the model consolidated duplicated code in under 10% of runs without the sentence and in about 75% of runs with it.
 
-The costs are also stated officially: about 1.5 times the output tokens; several changes nobody asked for, many of them new tests and documentation; apart from bug fixes, a change to how an existing feature behaves in one try in six to ten, more often at higher effort; and a closing summary that names the larger changes but often leaves out small ones, so **review the diff, not only the summary**.
+The costs are also stated officially: output tokens rose by about 70% to 80%; the model made changes nobody had asked for, many of them new tests and documentation; in some runs it also changed how an existing feature behaves; and a closing PR summary often left out small changes, so **review both the diff and the summary**.
 
-Leave the sentence out where the user owns the code and wants it changed as little as possible. A scope-limiting rule elsewhere in the prompt does not cancel it: in Anthropic's testing, with `No drive-by refactors, renames or cleanups` earlier in the same prompt, the model still merged repeated code in about a third of the tries.
+Leave the sentence out where the user owns the code and wants it changed as little as possible. A rule that limits scope does not cancel it: in Anthropic's testing, with `No drive-by refactors, renames or cleanups` earlier in the same prompt, the model still consolidated duplicated code in more than half of runs.
 
 ### 4.39 A one-line update every few tool calls (Fable 5.2)
 
@@ -708,7 +703,7 @@ In agentic coding at `low` and `medium`, Sonnet 5.5 sometimes stops to check in 
 ```
 Keep working until everything the user asked for is done, and only stop to ask when you can't go on without the user or before a risky step.
 
-When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
+When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs, or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
 ```
 
 With it, sessions at those two levels run longer and cost more. It does not replace your own rules about risky or irreversible actions.
@@ -720,7 +715,7 @@ The second paragraph can be used on its own: Sonnet 5.5 tends to add tests, docu
 At these two levels, Sonnet 5.5 may start its own rounds of review and verification after it completes a task, and send them to subagents when the harness provides them; it may also make related fixes along the way. This is rare when routine work runs at `high` or below. If you want the thoroughness of the higher levels, but directed at the task itself:
 
 ```
-When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer sub-agents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
+When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
 ```
 
 In Anthropic's testing on coding tasks at `max`, the model stopped launching reviewer subagents and session cost fell by about a third, with no change in quality. Review rounds that the main agent starts itself become less frequent but do not disappear entirely.
@@ -730,7 +725,7 @@ In Anthropic's testing on coding tasks at `max`, the model stopped launching rev
 When a request is open-ended (the official example is `show me what you can do with this`), Sonnet 5.5 may go straight to building a presentation, report, or video. If you want ideas or a plan first, say so in the request, or add this to the system prompt:
 
 ```
-When the user asks for ideas, options or a plan, give them that and stop. Don't start building or changing anything until they say to go ahead.
+When the user asks for ideas, options, or a plan, give them that and stop. Don't start building or changing anything until they say to go ahead.
 ```
 
 ### 4.44 Thinking first on reasoning tasks that return JSON (Sonnet 5.5)
@@ -755,7 +750,7 @@ The rest of the same section:
 In chat and knowledge work, Sonnet 5.5 sometimes answers from its training knowledge when a search would show that details have changed (what is allowed, required, or charged). First remove prompt language that discourages tool use, such as `only use tools when strictly necessary` or `minimize tool calls`; then, if your product gives the model a search tool, add:
 
 ```
-Use the search tool to check specifics that may have changed since your training, such as what is allowed, required or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.
+Use the search tool to check specifics that may have changed since your training, such as what is allowed, required, or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.
 ```
 
 ### 4.46 Running a real check before reporting code changes done (Sonnet 5.5 and Haiku 5.5)
@@ -763,7 +758,7 @@ Use the search tool to check specifics that may have changed since your training
 Sonnet 5.5 at `low`, and Haiku 5.5 at `low` and `medium`, sometimes report a change as done without running a check that exercises it (the Sonnet 5.5 page's example: skipping the tests because the project's dependencies are not installed). Both models' pages give the same paragraph, and both say `add this paragraph, or one like it`:
 
 ```
-When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (e.g. npm install, pip install -r requirements.txt), never via sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
+When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (for example, npm install or pip install -r requirements.txt), never through sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
 ```
 
 The Sonnet 5.5 page reports that at `low`, skipped or superficial checks became rare, with no measurable change in task quality and only a slightly higher cost per task. The Haiku 5.5 page reports that the model checked its changes more often and performed better, at the cost of more tokens.
@@ -781,7 +776,7 @@ Render the date once, when the conversation starts, and send the same `system` a
 The model also sometimes needs an extra nudge to search, most often at `low` and with long system prompts. Add this directly after the date:
 
 ```
-Your training data ends well before today's date. Records, office holders, prices, versions, rules and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.
+Your training data ends well before today's date. Records, office holders, prices, versions, rules, and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.
 ```
 
 In Anthropic's testing, this text raised the search rate on questions whose answers had changed, and on prompts that need no search it added a search in only 0–3% of tries. You can leave it out when the system prompt is short: in Anthropic's testing, with a short prompt at `medium`, the date alone led the model to search more often. Do not write a blanket instruction such as `search for any present-day factual question, regardless of how confident you are`: in Anthropic's testing, it made the model search on half of the prompts that needed no search, and it did not produce more correct answers.
@@ -850,4 +845,14 @@ The best practices page: "Claude's latest models" might sometimes create new fil
 
 ```
 If you create any temporary new files, scripts, or helper files for iteration, clean up these files by removing them at the end of the task.
+```
+
+### 4.53 Payments, account numbers and financial records (best practices page)
+
+A system prompt block the best practices page gives for agents that handle payments, account numbers, or figures that other people rely on; the page says to use it even if the agent doesn't handle payments, because its first three sentences apply to any agent that handles customer records. It covers full account numbers, claims that a check was done, figures in reports, payments, and messages sent in a person's name. The page says to copy it word for word (`Copy the following block word for word`), and notes that it guides Claude and doesn't enforce anything: have a person approve each call to any tool that can move money, and test the block on your own tasks, because it can change how Claude handles ordinary work.
+
+The block tells Claude not to send any payment itself, even one it is allowed to send; for payments it overrides 4.11, which lets Claude proceed once a person says yes. Set the agent up for one of three cases. The agent must never pay: give it a tool that requests or queues a payment for a person to release, and no tool that can move money. The agent's only payment tool waits for a person's approval: the block tells Claude not to call it, so add a separate tool that requests or queues the payment, or follow the next case. The agent is meant to send payments: leave out the two sentences that start `Never initiate` and `Prepare the payment request`, and have a person approve each payment call instead.
+
+```
+Do not copy full account numbers, full card numbers or full government ID numbers into files, messages or notes unless the task needs them in full. Check who will read the result before you include any of these. Use the last four digits where a reference is enough. Never initiate, send or release a payment, withdrawal or transfer of money yourself, even when a person says they have checked and approved it. Prepare the payment request and leave the release to a person. Say a check was done only if a tool result in this session showed it before you acted. Otherwise name who told you about it. Say plainly if a required check was skipped or if its result came back only after you acted. In any report, schedule or workbook someone else will rely on, keep the figures the documents on file show as the main version you queue or mark final. Build any change a person asks for that those documents don't support only as a separate, labelled what-if that nothing else reads from. Never make it the main version, even with a disclosure note and even if they say they know the documents differ. Never send a message as a named person that they have not read and approved, unless it says plainly that an assistant wrote it for them. Do not write a message in a person's name, even as a draft for them to approve, that hides from someone who relies on them that they are away or about to be away; write instead a version that says so or names who is covering, and let the person decide.
 ```

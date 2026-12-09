@@ -54,7 +54,7 @@ Claude 说做完之后，还可以在会话里跑 `/verify`：它会构建并运
 | **写在 prompt 里** | `run the auth tests after, and keep going until they pass` | Claude 自己判断什么时候满意。任何任务都能用，不需要配置 |
 | **设成 goal** | `/goal all tests in tests/auth pass and lint is clean`：每轮之后由另一个模型对照会话检查条件。评估器只看对话里出现的内容，不自己跑命令或读文件，所以条件要写成 Claude 自己的输出能证明的东西；goal 不改变权限模式，要让它无人值守地跑，在 auto mode 里用 | 在会话里自己盯着时很少需要。它的用处在长时间的后台运行：Claude 有时在还有未完成项时以进度总结结束回合，goal 会把它送回去 |
 | **`Stop` hook** | Claude 想结束回合时跑你的脚本，脚本以 exit code 2 退出就把它送回去干活 | 由 Claude Code 强制执行。连续拦截八次且中间没有工具调用时，Claude Code 会放行下一次；用 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` 调这个上限 |
-| **换个没写这段代码的来评** | `/code-review` 在一个没看过你这场对话的全新子智能体里审查 diff | 它不受产生这段代码的那套推理影响 |
+| **换个没写这段代码的来评** | 在终端里，`/code-review` 在一个没看过你这场对话的全新子智能体里审查 diff | 审查的不是写这段代码的那一个 |
 
 用户说的是没人盯着的长时间运行时，在交付说明里告诉他官方的说法：这种运行靠 `/goal` 或 `Stop` hook 来强制。
 
@@ -142,15 +142,15 @@ Claude 会就没定下来的部分提多选题，一直问到答案够写成 spe
 **模型按这个顺序定**（子智能体页 "Choose a model"）：
 
 1. 这次调用传的 `model` 参数
-2. 子智能体定义里的 `model` 字段，`inherit` 表示用主会话的模型
+2. 子智能体定义里的 `model` 字段，`inherit` 表示用主会话的模型（嵌套的子智能体是派出它的那个子智能体的模型）
 3. `CLAUDE_CODE_SUBAGENT_MODEL` 环境变量
-4. 主会话的模型
+4. 主会话的模型；嵌套的子智能体是派出它的那个子智能体的模型
 
 要点：
 
 - Agent 工具每次调用的 `model` 只接受别名：`sonnet`、`opus`、`haiku`、`fable`，不能传完整模型 ID 或 `inherit`。定义文件里的 `model` 字段可以写别名、完整 ID 或 `inherit`
-- 每次调用传的或定义 `model` 字段里的系列别名（如 `opus`），在主会话模型属于同一个系列时，解析成主会话那个确切的模型。`CLAUDE_CODE_SUBAGENT_MODEL` 里的别名总是解析成别名指向的版本
-- 别名指向哪个版本看 provider（Model configuration 页的表）：Anthropic API 上 `opus`、`sonnet`、`haiku` 是 Opus 5.5、Sonnet 5.5、Haiku 5.5；Claude Platform on AWS 上是 Opus 5.5、Sonnet 4.6、Haiku 4.5；Amazon Bedrock 和 Google Cloud 的 Agent Platform 上是 Opus 5.5、Sonnet 4.5、Haiku 4.5；Microsoft Foundry 上是 Opus 4.6、Sonnet 4.5、Haiku 4.5。没设 `ANTHROPIC_DEFAULT_FABLE_MODEL` 时，`fable` 别名在 Claude apps gateway 会话里指向 Fable 5，其他地方指向 Fable 5.2
+- 别名默认解析成它指向的版本。每次调用传的或定义 `model` 字段里的系列别名（如 `opus`）在两种情况下改为用父会话的模型：父会话的模型属于同一个系列（主会话跑 `claude-opus-4-7` 时，`model: opus` 的子智能体也跑这个版本；要别的版本就在 `model` 字段写完整 ID）；或者 Claude Code 判断不出父模型的系列（只涉及 Anthropic API 之外的 provider 上的 `opus` 别名）
+- 别名指向哪个版本看 provider（Model configuration 页的表）：Anthropic API 上 `opus`、`sonnet`、`haiku` 是 Opus 5.5、Sonnet 5.5、Haiku 5.5；Claude Platform on AWS 上是 Opus 5.5、Sonnet 4.6、Haiku 4.5；Claude Models on Google Cloud（Anthropic managed）、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上是 Opus 5.5、Sonnet 5.5、Haiku 4.5；Amazon Bedrock 上是 Opus 5.5、Sonnet 4.5、Haiku 4.5（只用 Mantle 端点时 `sonnet` 是 Sonnet 5）。没设 `ANTHROPIC_DEFAULT_FABLE_MODEL` 时，`fable` 别名在 Claude apps gateway 会话里指向 Fable 5，其他地方指向 Fable 5.2
 - 每次调用传的 `model` 在这个子智能体被续跑或收到后续消息时仍然生效
 - 这个顺序从 v2.1.251 起成立，更早的版本里环境变量排在最前。三种情况下每次调用传的 `model` 不算数：开了 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 时，Claude 启动子智能体时不能传模型，定义里的 `model` 字段也被忽略；组织的 `availableModels` 白名单拦下的值会被换成别的模型；装了的 mod 在 `agent.spawn` hook 里设了模型时，用 mod 设的那个
 - 用 `/model` 切换主会话模型，也会影响之后启动的、继承主会话模型的子智能体
@@ -161,8 +161,8 @@ Claude 会就没定下来的部分提多选题，一直问到答案够写成 spe
 
 | 子智能体 | 模型 |
 |---|---|
-| Explore | 主会话的模型。**主会话是 Fable 时**：用订阅、Console 账号或 `ANTHROPIC_BASE_URL` 网关连接的，跑在 `opus` 别名指向的模型上；在 Amazon Bedrock、Google Cloud、Microsoft Foundry、Claude Platform on AWS 或 Claude apps gateway 上，留在主会话的模型 |
-| Plan | 继承主会话 |
+| Explore | 主会话的模型。**主会话是 Fable 时**：用订阅、Console 账号或 `ANTHROPIC_BASE_URL` 网关连接的，跑在 `opus` 别名指向的模型上；在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry、Claude Platform on AWS 或 Claude apps gateway 上，留在主会话的模型 |
+| Plan | 继承父会话，除非设了 `CLAUDE_CODE_SUBAGENT_MODEL` 并把它强制到每个子智能体上 |
 | general-purpose | 设了 `CLAUDE_CODE_SUBAGENT_MODEL` 且没有别的来源指定模型时用它，否则是主会话的模型 |
 | statusline-setup / claude-code-guide | Sonnet / Haiku |
 | claude | 自己不指定模型；Claude 把它当子智能体派出时走上面的顺序 |
@@ -172,14 +172,14 @@ Claude 会就没定下来的部分提多选题，一直问到答案够写成 spe
 **effort**（子智能体页 "Choose an effort level"）：
 
 - 定义文件里可以设 `effort` 字段（`low`、`medium`、`high`、`xhigh`、`max`，可用档位取决于模型）
-- 要求 Claude 以某个档位跑非 fork 的子智能体时，它可以在那次调用上传 `effort` 参数，覆盖定义里的字段（需要 Claude Code 2.1.292 及以上）。`CLAUDE_CODE_EFFORT_LEVEL` 环境变量优先于这两者
-- 都没设时：和主会话同一个模型的子智能体用会话的档位；在别的模型上，会话的档位不适用，改用那个模型保存的档位或它的默认档（changelog 2.1.317）。`CLAUDE_CODE_SUBAGENT_EFFORT` 可以给没有别处指定档位的子智能体统一设一个（只见于 changelog 2.1.316，环境变量参考页上没有）
+- 要求 Claude 以某个档位跑非 fork 的子智能体时，它可以在那次调用上传 `effort` 参数，覆盖定义里的字段，续跑时仍然生效（需要 Claude Code 2.1.292 及以上）。`CLAUDE_CODE_EFFORT_LEVEL` 环境变量优先于这两者
+- 字段和参数都没设时（fork、fork 出去的 skill 和队友除外），按顺序取第一个适用的：`CLAUDE_CODE_EFFORT_LEVEL`；派出它的那个子智能体的 `effort`，或只对当前这一轮设的档位（比如 skill 的 `effort`）；`CLAUDE_CODE_SUBAGENT_EFFORT`。三样都没有时，和主会话同一个模型的子智能体用会话里选的档位；在别的模型上这个档位不适用，要给它定档就在定义里写 `effort` 字段
 
 **定义文件改了什么时候生效**：Claude Code 监视 `~/.claude/agents/` 和 `.claude/agents/`，原文是 `Claude Code detects the change within a few seconds and the next delegation uses the updated definition, with no restart needed`。三种情况仍要重启：会话开始后才新建的 `agents` 目录里的第一个文件；用 `--add-dir` 或 `/add-dir` 加进来的目录里的 `.claude/agents/`；用 `--disable-slash-commands` 启动的会话。
 
-**并发**（子智能体页 "Concurrent subagent limit"）：默认一个会话里同时在跑的子智能体到 20 个时，再用 Agent 工具派一个会失败并返回 `Concurrent subagent limit reached`，在跑的数量降下来后才能继续派。用 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 改这个上限（任意正整数，只能调不能关）。开了 ultracode 的会话不受这个上限约束。一个会话总共能派多少个没有上限。嵌套深度默认三层，用 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` 改。
+**并发**（子智能体页 "Concurrent subagent limit"）：默认一个会话里至少可以同时跑 20 个子智能体；到了上限，再用 Agent 工具派一个会失败并返回 `Concurrent subagent limit reached`，在跑的数量降下来后才能继续派。用 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 改这个上限（任意正整数，只能调不能关）。开了 ultracode 的会话不受这个上限约束。一个会话总共能派多少个没有上限。嵌套深度默认三层，用 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` 改。
 
-官方没有给「该同时跑几个」的建议数字。它给的是规模上的分工：子智能体适合 `A few delegated tasks per turn`；要协调几十到几百个 agent 时用 dynamic workflow，它有自己的上限（默认同时 16 个，每次运行最多 1,000 个），并且计划安排的 agent 超过 25 个或预计 token 超过 150 万时会显示 `Large workflow` 警告。同时 16 个是默认值，Claude Code 可用的 CPU 少时更少，用 `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` 改（1 到 256）。
+官方没有给「该同时跑几个」的建议数字。它给的是规模上的分工：子智能体适合 `A few delegated tasks per turn`；要协调几十到几百个 agent 时用 dynamic workflow，它有自己的上限（默认同时 16 个，每次运行最多 1,000 次 `agent()` 调用），并且计划安排的 agent 超过 25 个或预计 token 超过 150 万时会显示 `Large workflow` 警告。同时 16 个是默认值，Claude Code 可用的 CPU 少时更少，用 `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` 改（1 到 256）。
 
 workflow 里每个 agent 的模型按和子智能体相同的顺序定：脚本给某个阶段写的模型算作「这次调用传的」那一项，都没指定时跑在会话的模型上。Dynamic workflows 页给的控制模型成本的两条：平时会切到小模型做例行工作的，大规模运行前先看一眼 `/model`；描述任务时让 Claude 给不需要最强模型的阶段用小一点的模型。想在大任务前估一下花费，先在一小片上跑，例如一个目录而不是整个仓库。同一页还写明：开着 ultracode 的会话里每个请求用的 token 更多，在订阅上会更早到会话上限或每周上限。
 
@@ -189,13 +189,13 @@ workflow 里每个 agent 的模型按和子智能体相同的顺序定：脚本�
 use a workflow to audit every route handler under src/routes/ for missing authentication checks, and adversarially verify each finding before reporting it
 ```
 
-Claude Code 最佳实践另给了两种批量做法。一个大的机械改动要跨很多文件时用 `/batch`，它的例子是 `/batch migrate every handler to the v2 response helpers`：把工作拆成 5 到 30 个单元并先给你看计划，批准后每个单元在自己的 worktree 里做，开 PR 或汇报结果。用脚本循环调 `claude -p` 时：`Try it on three files first, see what goes wrong, fix the prompt, then run the rest.` 脚本里加了 `--bare` 时（Headless 页说它是脚本调用的推荐模式，以后会成为 `-p` 的默认），Claude Code 跳过对 CLAUDE.md、hooks、skills、自定义子智能体、插件和 MCP server 的自动发现，要用的得在命令行上显式传进去，hooks 在 bare 模式下始终不运行；也不能跑后台子智能体。所以这种 prompt 要自带检查命令和必须遵守的规则。
+Claude Code 最佳实践另给了两种批量做法。一个大的机械改动要跨很多文件时用 `/batch`，它的例子是 `/batch migrate every handler to the v2 response helpers`：把工作拆成 5 到 30 个单元并先给你看计划，批准后每个单元在自己的 worktree 里做，开 PR 或汇报结果。用脚本循环调 `claude -p` 时：`Try it on three files first, see what goes wrong, fix the prompt, then run the rest.` 脚本里加了 `--bare` 时（Headless 页说它是不需要 hooks 的脚本和 SDK 调用的推荐模式，以后会成为 `-p` 的默认），Claude Code 跳过对 hooks、skills、自定义命令、子智能体、MCP server、auto memory 和 CLAUDE.md 的自动发现（settings 文件和里面的权限规则仍然会读），要用的得在命令行上显式传进去，hooks 在 bare 模式下始终不运行；也不能跑后台子智能体。所以这种 prompt 要自带检查命令和必须遵守的规则。
 
 **结果怎么回来**：主会话派出的子智能体默认在后台跑，结果在之后某一轮以完成通知的形式到达。fork 模式开着时（默认），在本机的交互式终端、VS Code 和桌面应用会话里 Claude 不能等一个子智能体跑完再继续；要让它等，先关掉 fork 模式（`CLAUDE_CODE_FORK_SUBAGENT=0`）。子智能体完成时返回的结果会进主会话的上下文，官方的提醒：`Running many subagents that each return detailed results can consume significant context, and each subagent spends tokens of its own while it runs.` 所以交代里要它们回报简短摘要。
 
 **交代里要带什么**：非 fork 的子智能体从全新的上下文开始，看不到对话历史、已经调用过的 skill 和 Claude 读过的文件；它会加载 CLAUDE.md；内置的 Explore 和 Plan 不加载主会话那几层，定义里设了 `omitClaudeMd` 的子智能体只加载 managed policy 那一层（定义本身来自 managed settings 时一层都不加载）。这几种情况下，处理到某个子目录里的文件时，那里的 CLAUDE.md 仍会加载。子智能体页的说法：主会话读这些子智能体的结果时仍有完整的 CLAUDE.md，所以大多数规则不必传到子智能体；必须传到的规则（它举的例子是忽略 `vendor/` 目录），在让 Claude 委派的那条 prompt 里重述。Agent SDK 的子智能体页：`The only content you pass from parent to subagent is the Agent tool's prompt string, so include any file paths, error messages, or decisions the subagent needs directly in that prompt.`
 
-**出错和撞到用量上限时**（子智能体页 "API errors in subagents"）：子智能体因 API 错误结束——官方举的例子是 usage limit 或反复的服务器错误——会把失败回报给 Claude。前台子智能体如果已经产出了文字，Agent 工具返回这段部分输出，并注明它被打断、没做完；什么都没产出、或只产出了工具调用的，以 `Agent terminated early due to an API error` 失败。后台子智能体标记为失败，Claude 收到的消息里写明 API 错误并带上它最后的输出，`so partial work isn't lost`。错误消除后，让 Claude 重试，或用 `SendMessage` 续跑那个子智能体——续跑的子智能体保留完整的对话历史。Explore 和 Plan 是一次性的，不能续跑。子智能体的 transcript 独立于主会话保存，重启 Claude Code 后恢复同一个会话仍可续跑。
+**出错和撞到用量上限时**（子智能体页 "API errors in subagents"）：子智能体因 API 错误结束——官方举的例子是 usage limit 或反复的服务器错误——会把失败回报给 Claude。前台子智能体如果已经产出了文字，Agent 工具返回这段部分输出，并注明它被打断、没做完；什么都没产出、或只产出了工具调用的，以 `Agent terminated early due to an API error` 失败。后台子智能体标记为失败，Claude 收到的消息里写明 API 错误并带上它最后的输出。错误消除后，让 Claude 重试，或用 `SendMessage` 续跑那个子智能体——续跑的子智能体保留完整的对话历史。内置的 Explore 和 Plan 结束时可能不给 Claude 续跑用的 ID，之后还要接着做的工作用 `general-purpose` 或自定义子智能体。子智能体的 transcript 独立于主会话保存，重启 Claude Code 后恢复同一个会话仍可续跑。
 
 **子智能体中途换了模型**：回报以 `⚠ This agent switched to <model> because its earlier model could not be used.` 开头，说明它是在 fallback 模型上跑完的（配置了 fallback model chain、且遇到链条覆盖的失败时会这样，例如它的模型不可用）。请求被安全分类器标记时，子智能体不会停下来问。有 fallback 模型可用时：`/config` 里选的是自动切换、或还没选过，这个请求在 fallback 模型上重跑，主会话的模型不变；选的是每次询问，子智能体以 `Agent terminated early due to an API error` 失败并带上拒绝信息。没有 fallback 模型可用时，两种选择下子智能体都以同样的方式失败。从 2.1.319 起，安全措施拦下一个子智能体之后，Claude 被告知的做法是用更窄的 prompt 重试或者告诉你，而不是自己去做那件事（changelog）。
 
@@ -207,7 +207,7 @@ dynamic workflow 不一样：其中的 agent 撞到 claude.ai 用量上限时，
 
 Fable 5.2 专页对 prompt 的要求：system prompt、skills、agent 文件里叫它委派的句子先查一遍；派得比任务需要的多，就删掉不再需要的。
 
-**写子智能体定义时**（子智能体页）：Claude 靠每个子智能体的 `description` 决定什么时候委派，所以要写清它该在什么时候用，并且具体到能和别的子智能体区分开。description 要短：自定义子智能体的 description 合计超过 15,000 token 时，Claude Code 启动时会给警告；细节挪进子智能体自己的 system prompt，它只在那个子智能体运行时才加载。同一页说，在 description 里写 "use proactively" 这类话会鼓励 Claude 主动委派；目标是 Fable 5.2 时把它和上一段放在一起看，Fable 5.2 专页写的是 prompt 鼓励委派的编码产品里它派得很痛快。要保证某个子智能体在这次任务里一定运行，用 @ 点名它；只在话里提到它的名字，用不用仍由 Claude 决定。
+**写子智能体定义时**（子智能体页）：Claude 靠每个子智能体的 `description` 决定什么时候委派，所以要写清它该在什么时候用，并且具体到能和别的子智能体区分开。description 要短：自定义子智能体的 description 合计超过 15,000 token 时，Claude Code 启动时会给警告；细节挪进子智能体自己的 system prompt，它只在那个子智能体运行时才加载。同一页说，在 description 里写 "use proactively" 这类话会鼓励 Claude 主动委派；目标是 Fable 5.2 时把它和上一段放在一起看，Fable 5.2 专页写的是 prompt 鼓励委派的编码产品里它派得很痛快。要让某个子智能体在这次任务里运行，用 @ 点名它，这是叫 Claude 运行它；只在话里提到它的名字，委不委派仍由 Claude 决定。
 
 ---
 
@@ -244,13 +244,13 @@ Anthropic 的「Steering Claude Code」一文列了七种方法；这里 CLAUDE.
 | **Rules** | 会话开始（无 scope）或访问文件时（有 scope） | 中 | 只在代码库某一部分才要紧的规则。**加 `paths:` 过滤**，只在 Claude 真的在那里干活时加载 |
 | **Skills** | 名称加描述在开头，正文在调用时 | 低 | 团队的流程和知识：发版流程、事故手册、API 文档怎么写。有副作用的流程加 `disable-model-invocation: true`，只在你自己输入命令时才跑 |
 | **Subagents** | 名称加描述在开头，正文调用时加载，只返回最终消息 | 对主上下文低；它自己的请求照样计用量 | 只需要结论的侧任务 |
-| **Hooks** | 生命周期事件触发 | 低（在主上下文之外） | 零例外的规则和确定性自动化：格式化、阻断对某个目录的编辑。要真正强制，用 `command` 或 `http` 类型的 hook；多数事件上，hook 自己失败或超时时仍会放行，想在这种时候也拦住就设 `onFailure: "block"`（2.1.295 起）。用来执行策略的 hook 以退出码 2 退出：退出码 1 又没有有效 JSON 输出，算非阻断错误 |
+| **Hooks** | 生命周期事件触发 | 低（在主上下文之外） | 零例外的规则和确定性自动化：格式化、阻断对某个目录的编辑。要真正强制，用 `command`、`http` 或 `mcp_tool` 类型的 hook；多数事件上，hook 自己失败或超时时仍会放行，想在这种时候也拦住就设 `onFailure: "block"`（2.1.295 起，`mcp_tool` hook 上是 2.1.328 起）。用来执行策略的 hook 以退出码 2 退出：退出码 1 又没有有效 JSON 输出，算非阻断错误 |
 | **Output styles** | 会话开始，compaction 后仍然生效 | **高** | 每次回复都要的语气、长度或格式，或者让 Claude 以软件工程师之外的角色工作 |
 | **追加 system prompt** | 以 CLI 参数在启动时传入 | 中 | 脚本和自动化里需要放在 system prompt 层的指令（`--append-system-prompt`） |
 
 **CLAUDE.md 写什么**（最佳实践 "Keep CLAUDE.md short"）：怎么确认这个仓库里的工作——确切的测试、类型检查、lint 命令，以及怎么只跑一个测试文件；代码有误导性的地方——到处都是但新代码不许照抄的旧模式、看着没用其实在用的目录；不在仓库里的决定；已经不得不纠正过两次的事。
 
-**怎么写**（Memory 页）：Claude 把 CLAUDE.md 当作上下文，不是强制执行的配置，所以怎么写决定了它被遵守得多可靠。指令要具体到能验证：写 "Use 2-space indentation"，不写 "Format code properly"。两条指令互相矛盾时，Claude 可能随便挑一条，所以定期清掉过时的和冲突的。CLAUDE.md 的内容是作为 system prompt 之后的一条 user 消息送达的，不是 system prompt 的一部分。
+**怎么写**（Memory 页）：Claude 把 CLAUDE.md 当作上下文，不是强制执行的配置，所以怎么写会影响它被遵守得多可靠。指令要具体到能验证：写 "Use 2-space indentation"，不写 "Format code properly"。两条指令互相矛盾时，Claude 可能随便挑一条，所以定期清掉过时的和冲突的。CLAUDE.md 的内容是作为 system prompt 之后的一条 user 消息送达的，不是 system prompt 的一部分。
 
 **不写什么**：Claude 读代码就能得出的东西。官方把在 CLAUDE.md 里描述架构和文件布局列进了可以停掉的旧做法。个人偏好放 `CLAUDE.local.md` 并加进 `.gitignore`。仓库用 `AGENTS.md` 当项目指令时要留意（Memory 页）：工作目录或上层只要有 `CLAUDE.md` 或 `CLAUDE.local.md`，Claude 默认就只读 CLAUDE.md 这些文件，不再读 `AGENTS.md`；要两者都生效，在 CLAUDE.md 里导入它。
 
@@ -318,7 +318,7 @@ Claude Code 最佳实践 "What you can stop doing"。审查用户给的 Claude C
 
 | 旧做法 | 官方现在的说法 |
 |---|---|
-| 把上下文窗口当主要约束、激进地管理 | 多数现行模型有 1M token 窗口，compaction 自动发生，很少会用完。任务之间 `/clear` 仍然值得做：上下文聚焦，答案更好、花得更少 |
+| 把上下文窗口当主要约束、激进地管理 | 多数现行模型有 1M token 窗口，窗口填满之前会自动 compaction，很少会用完。任务之间 `/clear` 仍然值得做：上下文聚焦，答案更好、花得更少。Model configuration 页：原生 1M 窗口的现行模型上，会话默认在约 400K token 处就压缩，有些情况下更晚（比如每个请求带着约 180K token 以上的 system prompt、工具和指令文件，或 Claude Code 版本早于 2.1.334）；`/autocompact 1M` 改回用满 1M |
 | 给老被漏掉的指令加 IMPORTANT 或全大写 | 现行模型照平实的一句话就会做，堆强调多半让它把规则用过头。不能有例外的做成 hook 或 deny 规则；被长文件淹没的，缩短文件 |
 | 用子智能体保护上下文窗口 | 用完上下文很少再是问题。子智能体仍适合并行、挡住嘈杂输出、独立审查，但每一样都多花 token |
 | 派给子智能体以求更好的答案 | 把同一个任务交给子智能体不会让答案更好。全新的 reviewer 有帮助，是因为它没看过你的推理，那是另一回事 |
@@ -333,8 +333,8 @@ Claude Code 最佳实践开头的诊断，用户反馈会话没按预期走时�
 | 现象 | 多半是什么原因 | 去看哪一节 |
 |---|---|---|
 | 做出来的东西和你想的不一样，或者每个会话都要重新发现同一个事实 | 它缺少读仓库得不到的信息 | 只告诉它看不见的东西 |
-| 它说做完了，其实没完全做完 | 它没有办法检查自己的工作 | 给一个它自己能跑的检查 |
-| 它做了这个仓库里绝不能发生的事，或跳过了必须做的一步 | 光靠 prompt 保证不了 | 确定性指令 |
+| 它说做完了，其实没完全做完 | 它没有办法检查自己的工作 | 第一优先：给一个它自己能跑的检查 |
+| 它做了这个仓库里绝不能发生的事，或跳过了必须做的一步 | 光靠 prompt 保证不了 | 确定性指令和非确定性指令 |
 | 做对了，但花的时间、token 或权限确认比任务值得的多 | 某个默认值不合适 | `/usage` 看花在哪；SKILL.md 第 2 节 |
 
 会话里的三个控制（"Steer the session"）：`Esc` 在动作中途停下并保留到那一刻为止的一切；`/rewind` 把代码、对话或两者回滚到之前的某条 prompt；同一件事纠正了两次还不对，就 `/clear`，把学到的并进一条新 prompt——第三次纠正多半只是往一段已经含有两次失败尝试的对话里再加东西。

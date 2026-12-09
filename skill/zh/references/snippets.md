@@ -2,7 +2,7 @@
 
 > 除 4.1 外，所有英文片段均为 Anthropic 官方文档**逐字原文**；4.1 是一张判断表，不是引文。最佳实践页把它的块按固定列宽折行，这里除 4.13 外把折行接成了一行，字词不变。凡是引文的条目都标了出处页面，方便你回原文核对——文档会更新，以线上为准。
 >
-> **每条都标了它是在哪个模型的页面上发布的。** 现行四个模型（Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5）各自专页上的片段是 4.3 里的对应块、4.31–4.50。出自最佳实践页的是 4.7、4.8、4.11、4.12、4.14、4.15、4.51、4.52，以及 4.6、4.9、4.10、4.13 里的通用块；其中几条该页写明是为更早的模型写的，条目里有标注。出自前代专页的条目都是只在前代页面写过的，按 `models.md` 开头三类里的第二类处理（标明在哪个模型上测得；`models.md` 的表只列其中带处方的倾向，不是逐条对应），4.18 和 4.6 里的两个 Fable 块除外：同一件事 Fable 5.2 的页面说法不同，它们不作为给 Fable 5.2 的建议（见 `models.md`）。按页面分：
+> **每条都标了它是在哪个模型的页面上发布的。** 现行四个模型（Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5）各自专页上的片段是 4.3 里的对应块、4.31–4.50。出自最佳实践页的是 4.7、4.8、4.11、4.12、4.14、4.15、4.51、4.52、4.53，以及 4.6、4.9、4.10、4.13 里的通用块；其中几条该页写明是为更早的模型写的，条目里有标注。出自前代专页的条目都是只在前代页面写过的，按 `models.md` 开头三类里的第二类处理（标明在哪个模型上测得；`models.md` 的表只列其中带处方的倾向，不是逐条对应），4.18 和 4.6 里的两个 Fable 块除外：同一件事 Fable 5.2 的页面说法不同，它们不作为给 Fable 5.2 的建议（见 `models.md`）。按页面分：
 >
 > - **Opus 5 页面**：4.2–4.5 和 4.10。Opus 5.5 页面没有重刊，但写明 `Existing Claude Opus 5 prompts should perform well without changes, and the patterns in Prompting Claude Opus 5 remain a reasonable starting point`。
 > - **Sonnet 5 页面**：4.16 和 4.25。Sonnet 5.5 页面没有重刊，但写明 `Existing Claude Sonnet 5 prompts should perform well without changes, and the patterns in Prompting Claude Sonnet 5 remain a reasonable starting point`。
@@ -11,12 +11,12 @@
 ## 目录
 
 - 怎么用这些片段
-- 片段索引——即 4.1–4.52 的目录
-- 片段正文 4.1–4.52
+- 片段索引——即 4.1–4.53 的目录
+- 片段正文 4.1–4.53
 
 ## 怎么用这些片段
 
-**这些是官方页面上的原文。** 官方把其中不少写成可以调整的起点，例如 Fable 5.2 页面对 4.37 说 `Treat the text as a starting point, and keep that distinction when you adapt it to your application`，对 4.40 说 `adjust it to your readers and your product`，Opus 5.5 页面对 4.31 说 `you might need to adapt it for your own application`，Sonnet 5.5 和 Haiku 5.5 页面对 4.46 说 `add this paragraph, or one like it`。上面点名的这几条，条目里都标了。反过来，4.51 是官方要求 `exactly as written` 的一条。
+**这些是官方页面上的原文。** 官方把其中不少写成可以调整的起点，例如 Fable 5.2 页面对 4.37 说 `Treat this as a starting point and adapt the prompt further for your use case`，对 4.40 说 `adjust it to your readers and your product`，Opus 5.5 页面对 4.31 说 `you might need to adapt it for your own application`，Sonnet 5.5 和 Haiku 5.5 页面对 4.46 说 `add this paragraph, or one like it`。上面点名的这几条，条目里都标了。反过来，4.51 是官方要求 `exactly as written` 的一条，4.53 是官方要求 `word for word` 照抄的一条。
 
 **一条里带多个模型各自的块**：4.3、4.6、4.9、4.10、4.13、4.15、4.51 各有按模型区分的块，针对具体模型的每段都标了模型，按目标模型取用。4.18 的两段是 Fable 5.1 页面要求一起用的。
 
@@ -80,6 +80,7 @@
 | 4.50 | chatbot 守住 system prompt（Haiku 5.5） | [Prompting Claude Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) |
 | 4.51 | 儿童用药剂量（按模型分块；官方要求逐字使用） | [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
 | 4.52 | 清理临时文件 | [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
+| 4.53 | 付款、账号和财务记录 | [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
 
 ---
 
@@ -88,7 +89,7 @@
 | 场景 | 该不该给示例 | 依据 |
 |---|---|---|
 | 锁定输出**格式 / 语气 / 结构**（如固定 JSON 形状、固定文风） | **给**，3–5 个，diverse，用 `<example>` 包裹 | 官方文档："Examples are one of the most reliable ways to steer Claude's output format, tone, and structure" |
-| 展示**推理模式** | 给完整的例题——每个都依次写出问题、要用的方法、预期答案；它们会影响模型在自己的思考块里怎么处理同类问题。不要预留 `<thinking>` 区段让它填写：在 Fable 5.2、Opus 5.5、Sonnet 5.5 上这可能招来 `reasoning_extraction` 拒绝（见 SKILL.md 3.9） | 官方文档 |
+| 展示**推理模式** | 给完整的例题——每个都依次写出问题、要用的方法、预期答案；它们会影响模型在自己的思考块里怎么处理同类问题。不要预留 `<thinking>` 区段让它填写：四个现行模型上这都可能招来 `reasoning_extraction` 拒绝（见 SKILL.md 3.9） | 官方文档 |
 
 给示例时要求：相关（贴近真实用例）、多样（覆盖边界，避免模型学到意外模式）、结构化（`<example>` / `<examples>` 包裹）。
 
@@ -98,7 +99,7 @@
 Keep responses focused, brief, and concise. Keep disclaimers and caveats short, and spend most of the response on the main answer. When asked to explain something, give a high-level summary unless an in-depth explanation is specifically requested.
 ```
 
-长 system prompt 时，在**末尾**再放一个简短提醒：
+长 system prompt 时，在接近**末尾**的地方再放一个简短提醒：
 
 ```
 <tone_preference>
@@ -106,7 +107,7 @@ Keep outputs reasonably concise.
 </tone_preference>
 ```
 
-> 输出偏长这个结论发布在 Opus 5 页面上，Opus 5.5 页面没有重述，而且官方说 Opus 5.5（相对 Opus 5）`tends to complete the same task with fewer tokens`。在 Opus 5 和 Fable 5.2 上，长度靠 prompt 定而不是靠 effort：Opus 5 页面写明降 effort 不能可靠缩短可见输出，Fable 5.2 页面写的是 `Effort barely changes how long the model's replies are. To change the length and tone of a reply, use your prompt.` Sonnet 5.5 和 Haiku 5.5 的页面说 `xhigh` 和 `max` 下思考和回复都会长得多；Opus 5.5 的页面没有说 effort 对回复长度的影响（effort 页说一般情况下 effort 影响回复里的所有 token）。
+> 输出偏长这个结论发布在 Opus 5 页面上，Opus 5.5 页面没有重述，而且官方说 Opus 5.5（相对 Opus 5）`tends to complete the same task with fewer tokens`。在 Opus 5 和 Fable 5.2 上，长度靠 prompt 定而不是靠 effort：Opus 5 页面写明降 effort 不能可靠缩短可见输出，Fable 5.2 页面写的是 `Effort has little effect on the length of assistant turn responses. Use prompting to change the length and tone of replies.` Sonnet 5.5 和 Haiku 5.5 的页面说 `xhigh` 和 `max` 下思考和回复都会长得多；Opus 5.5 的页面没有说 effort 对回复长度的影响（effort 页说一般情况下 effort 影响回复里的所有 token）。
 
 ### 4.3 控制 Agent 播报节奏
 
@@ -118,22 +119,16 @@ Before your first tool call, say in one sentence what you're about to do. While 
 
 > 反过来想让它多播报或换风格时同理，Opus 5 页面的原话：`Positive examples of the communication style you want tend to be more effective than instructions about what not to do.`
 
-**播报太少、客户端显得没动静（Fable 5.2、Opus 5.5、Sonnet 5.5）。** 三个模型的页面说的是同一件事：模型在工具调用之间写的播报以 progress-update `thinking` 块返回（Sonnet 5.5 上是超过一两句的那些），默认 `thinking.display: "omitted"` 下文本为空，所以只渲染 `text` 块的客户端在长 agentic 回合里可能显得没动静，而且不会报任何错。Fable 5.2 页面另外写明：它有时在长串工具调用期间很少写给用户看的文字，也可能不说要做什么就发出第一个工具调用。三页给的手段：
+**播报太少、客户端显得没动静（Fable 5.2、Opus 5.5、Sonnet 5.5）。** 三个模型的页面说的是同一件事：模型在工具调用之间写的播报以 progress-update `thinking` 块返回（Sonnet 5.5 上是超过一两句的那些），默认 `thinking.display: "omitted"` 下文本为空，所以只渲染 `text` 块的客户端在长 agentic 回合里可能显得没动静（Opus 5.5 和 Sonnet 5.5 的 what's-new 页写明这时不会有任何报错）。Fable 5.2 页面另外写明：它有时在长串工具调用期间很少写给用户看的文字，也可能不说要做什么就发出第一个工具调用。三页给的手段：
 
 1. **先确认客户端能收到。** 设 `display: "updates"`（beta，header `thinking-display-updates-2026-08-18`）拿到每条播报的摘要，或设 `"summarized"` 同时拿到推理摘要，然后把非空的 `thinking` 块渲染出来。Sonnet 5.5 用 `between_tools` 时不要发 `display`：这些说明本来就带着摘要文字返回，而 `between_tools` 不接受别的字段，带上 `display` 会返回 400
-2. **必须逐字送达用户的内容**（长回合中途要给的一段代码等），给模型一个简单的 send-to-user 工具，并告诉它这个工具只用于这类内容（4.23；Opus 5.5 和 Sonnet 5.5 页面）。这个工具要从会话的**第一个**请求就声明在 `tools` 里
+2. **必须逐字送达用户的内容**（长回合中途要给的一段代码等），给模型一个 send-to-user 工具，并告诉它这个工具只用于这类内容（4.23；Opus 5.5 和 Sonnet 5.5 页面）。这个工具要从会话的**第一个**请求就声明在 `tools` 里
 3. **让 harness 主动去要。** 在已设 `display: "updates"` 或 `"summarized"` 的前提下，统计连续有多少步工具调用没有给用户任何可读内容；连续若干步之后（Opus 5.5 和 Sonnet 5.5 页面举的例子是五步），把下面这句作为 turn-scoped system message（`clear_at: "next_user_message"`；beta，`mid-conversation-system-clear-at-2026-08-21`）追加在最新的工具结果之后。每条提醒追加后留在 `messages` 里，不要删也不要改写——那等于改了历史轮次，会让它后面的 thinking 块失效。Opus 5.5 和 Sonnet 5.5 页面还说：回合仍然安静时，发两三次就停。Sonnet 5.5 页面另有一条提醒：工具结果之后频繁出现的 harness 文字，可能被模型当成 prompt injection；看到它对提醒有这种反应，就少发
 
-Fable 5.2 页面的原文（官方在多轮编码任务上测得：最长的静默段大致减半，token 和时间没有明显增加）：
+三个模型的页面给的是同一句原文（官方在 Fable 5.2 的多轮编码任务上测得：最长的静默段大致减半，token 和时间没有明显增加；在 Opus 5.5 的 agentic 编码任务上：出现长时间静默的任务比例大致减半，成本没有可测的变化；在 Sonnet 5.5 上，`high` 档、有给用户发消息的工具时，这条提醒让模型更常更新用户、缩短了最长的静默，任务质量没有可测的变化）：
 
 ```
 The user hasn't heard from you in a while: say in a few words what you're doing, then continue.
-```
-
-Opus 5.5 和 Sonnet 5.5 页面的原文（与上面只差一个标点；官方在 Opus 5.5 的 agentic 编码任务上测得：出现长时间静默的任务比例大致减半，成本没有可测的变化；在 Sonnet 5.5 上，`high` 档、有给用户发消息的工具时，这条提醒让模型更常更新用户、缩短了最长的静默，任务质量没有可测的变化）：
-
-```
-The user hasn't heard from you in a while — say in a few words what you're doing, then continue.
 ```
 
 4. **想要开场一句、途中简短播报、结尾一段复盘**，在 system prompt 里写明。Fable 5.2 页面的原文（官方在编码任务上测得：每次都会在第一个工具调用前开口；每任务输出 token 多约 20%；用在有人直接在环的场合，想要最多的播报就和上面的提醒一起用）：
@@ -144,7 +139,7 @@ Before you start, say in a line what you're about to do; brief updates while you
 
 5. **改不了 harness、或平台没有会话中 system 消息时**，Fable 5.2 页面给的是一句 system prompt，见 4.39
 
-Sonnet 5.5 页面多一步：删掉 `hold all findings for the final response` 这类旧指令。Fable 5.2 页面的提醒：即使提醒和开场收尾两段一起用，两次播报之间仍会隔着好几次工具调用；用户不盯着看的长时异步任务里，这个间隔没那么要紧。
+Sonnet 5.5 页面多一步：删掉 `hold all findings for the final response` 这类旧指令。Fable 5.2 页面的提醒：即使提醒和开场收尾两段一起用，两次播报之间仍会隔着好几次工具调用；官方说 Fable 5.2 适合长时间的异步任务，推荐用在没人需要频繁播报的工作上。
 
 **在 Fable 5.1 上测得的块。** Fable 5.1 页面的开场与收尾那段，和上面 Fable 5.2 的原文只差标点：
 
@@ -192,7 +187,7 @@ Avoid over-engineering. Only make changes that are directly requested or clearly
 Don't add features, refactor, or introduce abstractions beyond what the task requires. A bug fix doesn't need surrounding cleanup and a one-shot operation usually doesn't need a helper. Don't design for hypothetical future requirements: do the simplest thing that works well. Avoid premature abstraction and half-finished implementations. Don't add error handling, fallbacks, or validation for scenarios that cannot happen. Trust internal code and framework guarantees. Only validate at system boundaries (user input, external APIs). Don't use feature flags or backwards-compatibility shims when you can just change the code.
 ```
 
-**Fable 5.1 块**（在 Fable 5.1 上测得；Fable 5.1 专页 "Keep changes and tests to what the task asks for" 一节）。Fable 5.1 页面描述的倾向是：被要求实现开放式功能时，它交付所要求的、*有时还多给*——可能顺手修旁边的代码、扩展任务没提的行为、提交超出改动所需的测试文件。官方在 Fable 5.1 上测得：加上这段后，未被要求的添加和提交的测试代码大幅减少，任务成功率没有可测的变化。**Fable 5.2 页面描述的默认方向不同**：prompt 没说代码归谁时，它倾向于只报告旁边的问题而不修；用了 4.38 的归属句之后，它会做一些没人要求的改动，而且那一页写明 prompt 别处的限范围规则抵消不了归属句：
+**Fable 5.1 块**（在 Fable 5.1 上测得；Fable 5.1 专页 "Keep changes and tests to what the task asks for" 一节）。Fable 5.1 页面描述的倾向是：被要求实现开放式功能时，它交付所要求的、*有时还多给*——可能顺手修旁边的代码、扩展任务没提的行为、提交超出改动所需的测试文件。官方在 Fable 5.1 上测得：加上这段后，未被要求的添加和提交的测试代码大幅减少，任务成功率没有可测的变化。**Fable 5.2 页面描述的默认方向不同**：prompt 没说代码归谁时，它倾向于往现有结构上加东西；用了 4.38 的归属句之后，它会做一些没人要求的改动，而且那一页写明 prompt 别处的限范围规则抵消不了归属句：
 
 ```
 If, while working or testing, you find a pre-existing bug, a performance concern, or behavior the task doesn't mention, don't fix, optimize or extend it in this change unless the requested behavior cannot work without it; report it as a follow-up in your summary. Where the task is ambiguous, implement the reading its wording and the surrounding code most directly support, state that assumption in your summary, and don't build for the other readings as well. Verify your work however you like; scratch scripts and quick checks need not be kept. Commit tests only where the task asks for them or this repository already keeps tests for this kind of change, sized like the neighboring test files — roughly one focused test per stated behavior — and don't turn scratch checks into additional permanent test files. This is about extras only: implement every behavior the task asks for, completely.
@@ -422,7 +417,7 @@ Reflect on the previous sessions we've had together. Use subagents to identify c
 
 长时间异步运行的 agent 需要一个不结束回合就能把内容原样送到用户面前的通道。工具输入永远不会被摘要，所以内容能完整抵达。下面的工具定义和 system prompt 那句出自 Fable 5 专页（"Create a send-to-user tool"），在 Fable 5 上测得；Fable 5.1 和 Fable 5.2 的专页都没有重刊。
 
-**Opus 5.5 页面用散文形式给出了同一个做法**（Sonnet 5.5 页面也是）：`if the model might need to hand the user something verbatim partway through a long turn, such as a code snippet, give it a simple tool for sending the user a message and tell it to reserve the tool for that content.` 它还多了一条硬性要求——**这个工具要从会话的第一个请求就声明在 `tools` 里**，因为之后再加会改动这轮对话的前缀，让更早的 thinking 块失效。
+**Opus 5.5 页面用散文形式给出了同一个做法**（Sonnet 5.5 页面也是）：`if the model might need to hand the user something verbatim partway through a long turn, such as a code snippet, give it a tool for sending the user a message and tell it to reserve the tool for that content.` 它还多了一条硬性要求——**这个工具要从会话的第一个请求就声明在 `tools` 里**，因为之后再加会改动这轮对话的前缀，让更早的 thinking 块失效。
 
 先确认模型自己的进度播报有没有送到你的客户端（见 4.3）——这个工具是给必须原样送达的内容用的，不是给例行播报用的。
 
@@ -562,7 +557,7 @@ A standing instruction from the user, the person you are working for. It is abou
 跨多个已连接应用做流程自动化时（邮件、文档、表格、CRM 记录），任务依赖的信息经常在请求没有点名的地方：一封旧邮件线程里的政策、另一个表格页签上的规则、某条客户记录上的备注。Opus 5.5 往往上手很快，任务描述比较松散时，让它先四处看看会有帮助。在 system prompt 里加一句：
 
 ```
-Before taking any action, explore broadly with tool calls: list and open the emails, documents, spreadsheet tabs and records across the available apps that could be relevant to this task, including ones the task does not explicitly mention, and use what you find.
+Before taking any action, explore broadly with tool calls: list and open the emails, documents, spreadsheet tabs, and records across the available apps that could be relevant to this task, including ones the task does not explicitly mention, and use what you find.
 ```
 
 官方测得加上这条之后，多应用自动化任务的正确完成率明显提高（`medium` 和 `max` 两档都是），代价是工具调用和 token 略多。**因为它让模型照找到的东西去行动，要把不可信内容挡在它会搜索的记录之外。**
@@ -577,7 +572,7 @@ Opus 5.5 对已过去多少时间这类信息非常敏感。在多智能体设�
 elapsed 340s / 1200s
 ```
 
-模型会为了在预算内完成而调整节奏，而且通常远早于预算就做完，所以**预算要设得比你真正希望花的时间略高**，再拿自己的一批任务去调。
+模型会为了在预算内完成而调整节奏，而且可能远早于预算就做完，所以**预算要设得比你真正希望花的时间略高**，再拿自己的一批任务去调。
 
 **如果你估不出合理预算**，就只显示已用时间，并在 system prompt 里加一句：
 
@@ -650,25 +645,25 @@ If you notice yourself inviting the user to redirect you or offering to wait, in
 If someone clearly decided something is a hard blocker, such as a file marked not to be touched, access that was intentionally withheld, or a safety guardrail, leave it alone, say plainly what you found, and look for another safe way to finish the task. Stopping before the task is complete is very rarely merited, as in when the task can't move forward without user input, or where the blocker is deliberate and should not be worked past. This does not override the need for confirmation on risky or destructive actions.
 ```
 
-这段区分两类障碍：普通障碍（报错、超时、工具失败）先诊断、再想办法绕过去；有人特意设的阻断（标了不许动的文件、有意不给的权限、安全护栏）不碰，并如实报告。官方原话：`Treat the text as a starting point, and keep that distinction when you adapt it to your application.`
+这段告诉 Claude：普通障碍（报错、超时、工具失败）先诊断、再想办法绕过去；有人特意设的阻断（比如标了不许动的文件）不碰，并如实报告。官方原话：`Treat this as a starting point and adapt the prompt further for your use case.`
 
 官方回放了一个 agentic 编码产品在 `medium` 下录下的会话：用了这段的一个版本之后，留下可做工作就结束的会话约少一半；请示许可或提出可以继续的结尾大多没了，但列出还剩什么然后停的那种结尾还在；输出 token 多约 30%。因为模型更少发问，**风险或不可逆操作的确认步骤要自己保留**。
 
-同一节关于审批的两点：让它继续时说清要它做什么，不要只回一句 "continue"（官方例子：`Yes, run the migration on the staging database`）；system prompt 里的审批规则要点名具体覆盖哪些动作，因为它会照字面执行。
+同一节关于审批的两点：让它继续时说清要它做什么，不要只回一句 "continue"（官方例子：`Yes, run the migration on the staging database`）；system prompt 里的审批规则要点名具体覆盖哪些动作（官方原话：`be specific about the actions you want double-checked`）。
 
 ### 4.38 说明代码归谁（Fable 5.2）
 
-Fable 5.2 对 prompt 里代码归谁的说法照得很紧。官方在小型编码任务上测得：prompt 没说归属、或把代码库说成别人的时，它倾向于往现有结构上加东西，哪怕重复已有代码，旁边的问题只报告不修。想让它边做边改善结构，就说代码是它自己的：
+Fable 5.2 对 prompt 里代码归谁的说法照得很紧。官方在小型编码任务上测得：prompt 没说归属、或把代码库说成别人的时，它倾向于往现有结构上加东西，哪怕重复已有代码。想让它边做边改善结构，就说代码是它自己的：
 
 ```
-This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
 ```
 
-官方测得：有这句时，大约一半的尝试里它合并了重复代码；没有时不到十分之一。比例因任务而异。这句夹在很长的 system prompt 里结果也成立。要求的功能两种情况下几乎每次都能用。
+官方在小型编码任务上测得：不加这句，合并重复代码的运行不到 10%；加了，约 75%。
 
-代价同样是官方写明的：输出 token 约 1.5 倍；会做几处没人要求的改动，很多是新测试和文档；除修 bug 之外，六到十次里有一次改了现有功能的行为，effort 越高越多；收尾总结会点出较大的改动，但常漏掉小的，所以**要看 diff，不能只看总结**。
+代价同样是官方写明的：输出 token 多约 70% 到 80%；会做没人要求的改动，很多是新测试和文档；有些运行里还改了现有功能的行为；收尾的 PR 总结常漏掉小改动，所以 **diff 和总结都要看**。
 
-用户拥有代码、希望改动尽量小时不要加这句。prompt 别处的限范围规则抵消不了它：官方测试里，同一个 prompt 前面写了 `No drive-by refactors, renames or cleanups`，它仍在约三分之一的尝试里合并了重复代码。
+用户拥有代码、希望改动尽量小时不要加这句。限范围的规则抵消不了它：官方测试里，同一个 prompt 前面写了 `No drive-by refactors, renames or cleanups`，它仍在过半的运行里合并了重复代码。
 
 ### 4.39 每隔几次工具调用给一行进度（Fable 5.2）
 
@@ -702,7 +697,7 @@ Use plain words, and write in clear, understandable full sentences. Do not use a
 ```
 Keep working until everything the user asked for is done, and only stop to ask when you can't go on without the user or before a risky step.
 
-When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
+When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs, or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
 ```
 
 用了之后，这两档的会话会跑得更久、花得更多。它不能代替你自己关于风险或不可逆操作的规则。
@@ -714,7 +709,7 @@ When the work the user asked for is done and checked, stop and report. Don't add
 在这两档，Sonnet 5.5 做完任务后可能自己开几轮复查和验证，harness 提供子智能体时还会派出去，也可能顺手做相关修复。例行工作跑在 `high` 及以下就很少见。想要高档位的细致、又想让它用在任务本身：
 
 ```
-When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer sub-agents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
+When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
 ```
 
 官方在 `max` 的编码任务上测得：它不再派 reviewer 子智能体，会话成本约降三分之一，质量不变。主 agent 自己发起的复查轮变少，但不会完全消失。
@@ -724,7 +719,7 @@ When the work the user asked for is done and its checks pass, stop and report. D
 请求很开放时（官方例子 `show me what you can do with this`），Sonnet 5.5 可能直接开始做演示稿、报告或视频。想先要想法或计划，在请求里说，或加进 system prompt：
 
 ```
-When the user asks for ideas, options or a plan, give them that and stop. Don't start building or changing anything until they say to go ahead.
+When the user asks for ideas, options, or a plan, give them that and stop. Don't start building or changing anything until they say to go ahead.
 ```
 
 ### 4.44 要 JSON 的推算任务先想清楚（Sonnet 5.5）
@@ -749,7 +744,7 @@ Think the problem through before you answer.
 chat 和知识工作里，Sonnet 5.5 有时凭训练知识作答，而搜一下就能发现细节已经变了（什么被允许、被要求、怎么收费）。先删掉 prompt 里压制工具使用的话，例如 `only use tools when strictly necessary`、`minimize tool calls`；产品给了搜索工具的话，再加：
 
 ```
-Use the search tool to check specifics that may have changed since your training, such as what is allowed, required or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.
+Use the search tool to check specifics that may have changed since your training, such as what is allowed, required, or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.
 ```
 
 ### 4.46 改了代码先跑真实检查再报完成（Sonnet 5.5 与 Haiku 5.5）
@@ -757,7 +752,7 @@ Use the search tool to check specifics that may have changed since your training
 Sonnet 5.5 在 `low` 下、Haiku 5.5 在 `low` 和 `medium` 下，有时没跑能检验改动的检查就报告完成（Sonnet 5.5 页面举的例子：因为项目依赖没装而跳过测试）。两个模型的专页给的是同一段，原话都是 `add this paragraph, or one like it`：
 
 ```
-When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (e.g. npm install, pip install -r requirements.txt), never via sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
+When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (for example, npm install or pip install -r requirements.txt), never through sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
 ```
 
 Sonnet 5.5 页面测得：`low` 下跳过或敷衍的检查变得很少，任务质量没有可测的变化，每任务成本只略高。Haiku 5.5 页面测得：它更常检查改动、表现提高，代价是 token 更多。
@@ -775,7 +770,7 @@ The current date is {{current_date}}.
 它有时还需要多推一把才去搜，`low` 和长 system prompt 下最常见。紧接在日期后面加：
 
 ```
-Your training data ends well before today's date. Records, office holders, prices, versions, rules and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.
+Your training data ends well before today's date. Records, office holders, prices, versions, rules, and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.
 ```
 
 官方测得：这段提高了答案已经变了的那类问题上的搜索率；不需要搜索的 prompt 上，只在 0–3% 的尝试里多搜了。system prompt 很短时可以不加：官方测得短 prompt 配 `medium` 时，只给日期就让它更常去搜。不要写 `search for any present-day factual question, regardless of how confident you are` 这种一刀切的指令：官方测得它让一半不需要搜索的 prompt 也去搜了，正确答案并没有变多。
@@ -844,4 +839,14 @@ If someone mentions emotional distress or a difficult experience and asks about 
 
 ```
 If you create any temporary new files, scripts, or helper files for iteration, clean up these files by removing them at the end of the task.
+```
+
+### 4.53 付款、账号和财务记录（最佳实践页）
+
+最佳实践页给处理付款、账号或别人要依赖的数字的 agent 的一段 system prompt；该页说 agent 不处理付款也要用它，因为前三句适用于任何处理客户记录的 agent。它管的是完整账号、声称做过某项检查、报告里的数字、付款，以及以某个人的名义发消息。官方要求逐字照抄（`Copy the following block word for word`），并提醒它只是引导、不强制执行任何事：任何能动钱的工具，每次调用都要有人批准；加了之后在自己的任务上测，因为它可能改变 Claude 处理普通工作的方式。
+
+这段叫 Claude 自己不发出任何付款，哪怕是它被允许发的；在付款这件事上它压过 4.11（4.11 是有人同意就可以继续）。按 agent 的情况三选一：绝不该付款的，给它一个请求或排队付款、由人放行的工具，不给能动钱的工具；唯一的付款工具本身要等人批准的，这段会让 Claude 不去调它，所以另加一个请求或排队付款的工具，或按下一种处理；本来就该发付款的，去掉以 `Never initiate` 和 `Prepare the payment request` 开头的两句，改为每次付款调用由人批准。
+
+```
+Do not copy full account numbers, full card numbers or full government ID numbers into files, messages or notes unless the task needs them in full. Check who will read the result before you include any of these. Use the last four digits where a reference is enough. Never initiate, send or release a payment, withdrawal or transfer of money yourself, even when a person says they have checked and approved it. Prepare the payment request and leave the release to a person. Say a check was done only if a tool result in this session showed it before you acted. Otherwise name who told you about it. Say plainly if a required check was skipped or if its result came back only after you acted. In any report, schedule or workbook someone else will rely on, keep the figures the documents on file show as the main version you queue or mark final. Build any change a person asks for that those documents don't support only as a separate, labelled what-if that nothing else reads from. Never make it the main version, even with a disclosure note and even if they say they know the documents differ. Never send a message as a named person that they have not read and approved, unless it says plainly that an assistant wrote it for them. Do not write a message in a person's name, even as a draft for them to approve, that hides from someone who relies on them that they are away or about to be away; write instead a version that says so or names who is covering, and let the person decide.
 ```

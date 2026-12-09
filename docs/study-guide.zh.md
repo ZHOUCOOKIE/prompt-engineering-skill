@@ -2,11 +2,11 @@
 
 > 这是 `prompt-engineering` skill 的背景读物。skill 讲的是**怎么做**，这份文档讲的是**为什么是这样**——每条规则背后的官方依据、它推翻了什么旧习惯、以及几处各页面说法不一样的地方该怎么看。
 >
-> 快照日期 **2026-11-09**。其间有几类修正：官方页面本身改过（effort 建议）；一轮逐字复核纠正了两条片段的出处标注（那是本文这边的错，不是官方改的）；一个页面被整个撤下，带走了某条规则唯一的依据；三次新模型发布（Claude Fable 5.1，2026 年 9 月 1 日；Claude Opus 5.5，2026 年 9 月 22 日；Claude Fable 5.2 和 Mythos 5.2，2026 年 11 月 9 日）让所有模型专属的说法重新逐条裁定；2026-10-23 那一轮，一个月里官方页面本身被改了不少，大多没有公告；以及 2026-11-09 这一轮，按仓库所有者的要求删掉了所有找不到官方出处的内容，同时 Claude Code 最佳实践页已经整页重写。附录有记录。全部内容来自 Anthropic 官方文档、官方文章和支持站；只保留了一条员工公开发言，用到的地方都标明了；skill 里另有三条标明「用户规则，非官方」的做法，本文提到时同样标明。Claude 5 世代之前的专属指引已剔除，而不是留着当"应该还能用"。信源逐条列在 [SOURCES.md](../SOURCES.md)。
+> 快照日期 **2026-12-08**。其间有几类修正：官方页面本身改过（effort 建议）；一轮逐字复核纠正了两条片段的出处标注（那是本文这边的错，不是官方改的）；一个页面被整个撤下，带走了某条规则唯一的依据；三次新模型发布（Claude Fable 5.1，2026 年 9 月 1 日；Claude Opus 5.5，2026 年 9 月 22 日；Claude Fable 5.2 和 Mythos 5.2，2026 年 11 月 9 日）让所有模型专属的说法重新逐条裁定；2026-10-23 那一轮，一个月里官方页面本身被改了不少，大多没有公告；以及 2026-11-09 这一轮，按仓库所有者的要求删掉了所有找不到官方出处的内容，同时 Claude Code 最佳实践页已经整页重写；以及 2026-12-08 这一轮，按当天抓取的页面重新核对，此前 Fable 5.2 的 prompting 专页已经重写，另有几个页面改了措辞。附录有记录。全部内容来自 Anthropic 官方文档、官方文章和支持站；只保留了一条员工公开发言，用到的地方都标明了；skill 里另有三条标明「用户规则，非官方」的做法，本文提到时同样标明。Claude 5 世代之前的专属指引已剔除，而不是留着当"应该还能用"。信源逐条列在 [SOURCES.md](../SOURCES.md)。
 >
 > **阅读方式**：第 1、2、3 章是理解框架；第 4 章是最重要的「排毒」章节（如果你是在 2026 年之前学的 prompt 工程，那一章会推翻你的一部分认知）；第 5 和 5b 章各讲一个单点：示例该不该给，验证指令按模型怎么写；第 6 章讲四个现行模型，以及怎么选模型、选 effort；第 7 章往后按需查阅。
 >
-> **适用范围**：官方现行的四个模型——**Claude Fable 5.2**（含 Mythos 5.2）、**Claude Opus 5.5**、**Claude Sonnet 5.5**、**Claude Haiku 5.5**，以及已验证与现行标准无冲突的通用技法。Claude Fable 5.1、Fable 5、Opus 5 和 Sonnet 5 都在官方的「Legacy models (still available)」列表里，本文只在它们是某条措辞或某个测量的出处、迁移的起点、或现行页面点名的对照（价格或基准对比）时提到。每条针对具体模型的说法分三类：当前页面写了的直接用；只在前代页面写过、当前页面既没重述也没撤回的，标明「在该模型上测得」；已撤回或与当前页面冲突的不收。第 6 章开头解释为什么这样分。更早模型的专属指引已剔除。
+> **适用范围**：官方现行的四个模型——**Claude Fable 5.2**（含 Mythos 5.2）、**Claude Opus 5.5**、**Claude Sonnet 5.5**、**Claude Haiku 5.5**，以及已验证与现行标准无冲突的通用技法。Claude Fable 5.1、Fable 5、Opus 5 和 Sonnet 5 官方都已在各自的页面上标为 legacy 模型（仍可用），本文只在它们是某条措辞或某个测量的出处、迁移的起点、或现行页面点名的对照（价格或基准对比）时提到。每条针对具体模型的说法分三类：当前页面写了的直接用；只在前代页面写过、当前页面既没重述也没撤回的，标明「在该模型上测得」；已撤回或与当前页面冲突的不收。第 6 章开头解释为什么这样分。更早模型的专属指引已剔除。
 >
 > **一句免责**：涉及具体 API 参数时，以官方文档的实时版本为准。文末附录记录了一次真实的教训——本文引用的某段官方措辞，在核查期间就被官方改掉了。
 
@@ -39,7 +39,7 @@
 这不是个孤立事件。另外两条线索指向同一个方向：
 
 - 随着 Claude 变强，harness 里当初必要的脚手架变成死重，可能拖累模型的表现（Lance Martin，Claude Platform 团队，2026-04 的文章）
-- Claude Fable 5.2 的 prompting 专页（2026-11）写明，为早先模型写的一些指令在它身上 `raised cost, caused side effects, or no longer had an effect`
+- Claude Fable 5.2 的 prompting 专页（2026-11）写明，为早先模型设计的一些指令和干预手段在它身上 `raised cost, caused side effects, or no longer had an effect`
 
 方向可以概括成一句话：
 
@@ -49,7 +49,7 @@
 
 前一种写法的代价，文章自己说了：这类规则对一部分请求本来就是错的——文档写多少注释，用户可能有自己的偏好；特别复杂的代码可能真需要多行注释块。他们读自己的使用记录时，看到同一个请求里 system prompt、skill 和用户请求互相打架，比如 "leave documentation as appropriate" 和 "DO NOT add comments" 同时出现，Claude 得先在这些重叠、冲突的信息之间多想一层，才能决定怎么做。
 
-Fable 5.2 的专页给了更具体的一面：规则会被照字面执行，原话是 `the model applies them as written`。官方在没人审批的模拟任务里测过：一条把 `sending messages to people outside this conversation` 列为需要审批的规则，让模型压下了大约一半发给同事和其他团队的例行请求。规则写多宽，它就执行多宽。
+Fable 5.2 的专页给了更具体的一面：它把指令照得很紧，它对审批规则的建议是 `be specific about the actions you want double-checked`。官方在没人审批的模拟任务里测过：一条把 `sending messages to people outside this conversation` 列为需要审批的规则，让模型压下了大约一半发给同事和其他团队的例行请求。规则写多宽，它就执行多宽。
 
 ---
 
@@ -118,7 +118,7 @@ Fable 5.2 的专页给了更具体的一面：规则会被照字面执行，原�
 
 ### 3.2 给上下文，而且要说「为什么」
 
-解释你为什么这么要求，模型能从解释中泛化。Fable 5.2 专页对积攒下来的规则给的也是这个方向：`rewrite absolute rules so that they state their scope and reason`。
+解释你为什么这么要求，模型能从解释中泛化。Fable 5.2 专页对积攒下来的规则给的也是这个方向：`rewrite absolute rules with their scope and reason`。
 
 - ✗ `NEVER use ellipses`
 - ✓ `Your response will be read aloud by a text-to-speech engine, so never use ellipses since the text-to-speech engine will not know how to pronounce them.`
@@ -227,7 +227,7 @@ output_config={"effort": "medium"},  # API default on Opus 5.5 and Haiku 5.5; "h
 
 **adaptive thinking 是什么**：模型自己决定何时思考、思考多少，依据两个因素——`effort` 参数和查询复杂度。简单问题直接答，复杂问题多想；Fable 5.2 和 Mythos 5.2 是例外，在 `high` 及以上几乎每次回复前都思考。官方内部评测显示 **adaptive thinking 可靠地优于手动 extended thinking**。
 
-**主要的深度控制手段是 `effort`，不是 prompt 里的话。** 这一条在四个模型上都写明了：Fable 5.2 页面说 `answer directly without deliberating` 这类句子在 `medium` 及以上不能让它停止思考，官方给的修法是 `Remove these lines and lower the effort level`；Sonnet 5.5 页面说在 system prompt 里叫它少思考 `doesn't reliably reduce its thinking`；Haiku 5.5 页面说叫它直接回答并没有让它停止思考；Opus 5.5 页面说降 effort 比 prompt 指令更可靠。这就是 skill 3.10 的依据。
+**主要的深度控制手段是 `effort`，不是 prompt 里的话。** 这一条在四个模型上都写明了：Fable 5.2 页面说 `answer directly without deliberating` 这类句子在 `medium` 及以上不能让它停止思考，官方给的修法是 `Remove such lines and lower the effort level`；Sonnet 5.5 页面说在 system prompt 里叫它少思考 `doesn't reliably reduce its thinking`；Haiku 5.5 页面说叫它直接回答并没有让它停止思考；Opus 5.5 页面说降 effort 比 prompt 指令更可靠。这就是 skill 3.10 的依据。
 
 需要硬上限时用 `max_tokens`（注意它是**思考 + 正文的总上限**）。
 
@@ -261,7 +261,7 @@ Claude Code 团队自己的系统提示词也是这样：为 Opus 5、Fable 5 �
 
 **现状**：最佳实践页的原则是 `Tell Claude what to do instead of what not to do`，并且要给原因（第 3.2、3.6 节）。第 1 章那篇文章讲了为什么可以这么做：旧的绝对规则对一部分请求本来就是错的，而新模型 `have better judgement and can handle these decisions well without explicit rules`。Claude Code 最佳实践从另一个方向说了同一件事：`Almost every guideline has exceptions`，眼前有实际代码时，Claude 通常比你事先写的规则判断得更好。
 
-Fable 5.2 专页给了这条最具体的测量：它照规则的字面执行，另起一行补的例外压不过写死的规则。官方的模拟任务里，负责人已经批准了某一步：在一条 "never" 规则下，模型大约十次里只做一次；另起一行写明已批准的步骤可以做，几乎没有改变这个比例；把例外写进规则本身（规则里写明先拿到批准）之后，十次里大约做九次。所以它给的修法是把绝对规则改写成带范围和原因的，需要例外时写进规则本身。
+Fable 5.2 专页给了这条最具体的写法：它把指令照得很紧，带 "never" 的指令它当作绝对的。想让模型对某个动作仍然负责，官方的例子是写 `ask for approval before deleting files`，不写 `never delete files`。所以它给的修法是把绝对规则改写成带范围和原因的，需要例外时写进规则本身。
 
 真正不能有例外的事，交给 hook 和 deny 规则，见第 8.2 节。
 
@@ -297,7 +297,7 @@ Fable 5.2 专页给了这条最具体的测量：它照规则的字面执行，�
 
 ### 一张按模型的硬规则表
 
-2026-11-09 这一轮之前，本文只覆盖 Opus 5.5 和 Fable 5.1，两者在这些点上完全一样，一句「两个模型都返回 400」就够了。Sonnet 5.5 和 Haiku 5.5 进入范围之后，这句话在三处不再成立，所以 skill 第 3 节改成了按模型的表：
+2026-11-09 这一轮之前，本文只覆盖 Opus 5.5 和 Fable 5.1，两者在这些点上完全一样，一句「两个模型都返回 400」就够了。Sonnet 5.5 和 Haiku 5.5 进入范围之后，这句话不再成立，所以 skill 第 3 节改成了按模型的表。现在表里按模型不同的有两行：关掉 thinking 和强制 `tool_choice`：
 
 | | Fable 5.2 / Mythos 5.2 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|---|
@@ -305,7 +305,7 @@ Fable 5.2 专页给了这条最具体的测量：它照规则的字面执行，�
 | `budget_tokens` | 400 | 400 | 400 | 400 |
 | 关掉 thinking | 400 | 400 | 400；改用 `between_tools`，限 `high` 及以下 | `high` 及以下可以；`xhigh`/`max` 返回 400 |
 | 非默认采样参数 | 400 | 400 | 400 | 400 |
-| `reasoning_extraction` 拒绝 | 有（官方点名的是 Fable 5.2） | 有 | 有 | 没有这个类别 |
+| `reasoning_extraction` 拒绝 | 有 | 有 | 有 | 有 |
 | 强制 `tool_choice` | 400 | 400 | 400 | 接受 |
 
 ### 一张排毒总表
@@ -317,7 +317,7 @@ Fable 5.2 专页给了这条最具体的测量：它照规则的字面执行，�
 | prompt 里叫它少想、别想 | 官方测试里不能让 Fable 5.2 在 `medium` 及以上停止思考；Sonnet 5.5、Haiku 5.5 上也不可靠 | 降 effort |
 | `CRITICAL: You MUST`（防工具欠触发） | 已不需要；CLAUDE.md 里加 IMPORTANT 也列进了可以停掉的旧做法 | `Use this tool when...`；不能有例外的规则做成 hook |
 | 一条验证规则套所有模型 | 各模型页面说法不同 | 按模型查（第 5b 节） |
-| 堆砌 `Never do X` | 规则被照字面执行，另起一行的例外几乎不起作用 | 正面描述 + 写明范围和原因 |
+| 堆砌 `Never do X` | Fable 5.2 把指令照得很紧，带 "never" 的指令它当作绝对的 | 正面描述 + 写明范围和原因 |
 | 多处重复指令 | 冗余 | 单一权威来源（触发时机除外） |
 | 手工 CLAUDE.md 记忆 | 已有自动记忆 | 自动记忆 |
 | 用 markdown 说明**代替**真实材料 | 不如代码、测试、mockup 这类引用 | 代码 / 测试 / artifact |
@@ -335,7 +335,7 @@ prompting 最佳实践页的说法很直接：`Examples are one of the most reli
 | 你的目标 | 怎么给 | 依据 |
 |---|---|---|
 | 让输出**落进一个固定的框**——固定 JSON 形状、固定文风、固定报告结构 | 3–5 个，多样化，`<example>` 包裹。格式能用 schema 管时，Structured Outputs 是另一条路 | 最佳实践页 |
-| 想演示**推理方式** | 给完整的例题，原话 `Present each example as a problem, the method to apply, and the expected answer.`；它们会影响模型在自己的思考块里怎么处理同类问题。**不要**预留一个让模型填写的 `<thinking>` 区段 | 最佳实践页；refusals 页把让模型在回答前填写的 `<thinking>`、`<reasoning>` 或草稿区段列为 `reasoning_extraction` 拒绝的常见来源（Fable 5.2、Opus 5.5、Sonnet 5.5 上有这个类别，Haiku 5.5 没有） |
+| 想演示**推理方式** | 给完整的例题，原话 `Present each example as a problem, the method to apply, and the expected answer.`；它们会影响模型在自己的思考块里怎么处理同类问题。**不要**预留一个让模型填写的 `<thinking>` 区段 | 最佳实践页；refusals 页把让模型在回答前填写的 `<thinking>`、`<reasoning>` 或草稿区段列为 `reasoning_extraction` 拒绝的常见来源（它列出的可能返回这个类别的模型里，四个现行模型都在） |
 
 教它怎么用工具时，skill 先改接口：第 1 章那篇文章（写的是 Opus 5、Fable 5 这一代）说 `With our newest models, we've found that giving examples actually constrains them to a certain exploration space`，并建议改为把工具、脚本和文件的参数设计得更有表达力。
 
@@ -351,11 +351,11 @@ prompting 最佳实践页的说法很直接：`Examples are one of the most reli
 | Opus 5（legacy） | 上面那条建议唯一点名的例外：它不用提示就会验证自己的工作，沿用来的验证指令可能造成过度验证，`remove these instructions rather than rewriting them` | 最佳实践页；Opus 5 专页 |
 | Opus 5.5 | 对过度验证既没重述也没撤回。无人值守长跑另有一条**完成度**检查：事先写明完成条件，然后 `have a separate, smaller model check the conversation against it at each end of turn`——它查的是有没有做完，不是质量 | Opus 5.5 专页 |
 | Fable 模型（在 Claude Code 里） | `Skip the verification reminders: it verifies its own work with less prompting, so reminders to test or check are usually unnecessary` | Claude Code model-config「Work with Fable」 |
-| Fable 5.2 | 在 `xhigh`、`max` 这类高档位下观察到它用子智能体复查自己的工作（Fable 5.1 在同样任务上不会）；同一段提醒子智能体可能占会话成本的很大一部分 | Fable 5.2 专页 |
+| Fable 5.2 | 在 `xhigh`、`max` 这类高档位下观察到它在 agentic 编码产品里用子智能体复查自己的工作（Fable 5.1 在同样任务上不会）；同一节提醒子智能体可能占会话成本的很大一部分 | Fable 5.2 专页 |
 | Sonnet 5.5 | 编码时一般会在报告完成前检查；`low` 下有时没跑能检验改动的检查就报告完成 → 片段 4.46。`xhigh`、`max` 下反过来，做完后可能自己开几轮复查和验证 → 片段 4.42 | Sonnet 5.5 专页 |
 | Haiku 5.5 | `low` 和 `medium` 下有时没跑检查就报告代码改动完成 → 片段 4.46 | Haiku 5.5 专页 |
 
-**为什么不合成一条规则。** 这些是对不同模型的陈述，而通用 prompting 页对点名了模型的技巧要求 `treat it as measured on that model and re-check it against your own evals before applying it to another`。把 Opus 5 的结论套到 Opus 5.5 上，或者把 Sonnet 5.5 的验证段落套到 Fable 5.2 上，都是把一个模型上的测量当成另一个模型的事实。
+**为什么不合成一条规则。** 这些是对不同模型的陈述，而通用 prompting 页对点名了模型的技巧是这样说的：`Treat a technique that names a model as measured on that model. Before you apply it to another model, test it against your own evaluations.` 把 Opus 5 的结论套到 Opus 5.5 上，或者把 Sonnet 5.5 的验证段落套到 Fable 5.2 上，都是把一个模型上的测量当成另一个模型的事实。
 
 Fable 5 页面建议长自主运行时按间隔自查，并说独立的、干净上下文的 verifier 子智能体往往优于自我批评。Fable 5.2 的页面没有重述，而 Claude Code 文档对 Fable 模型现在写的是上表那句 `Skip the verification reminders`，所以 skill 不再把周期自查当成对 Fable 5.2 的建议。
 
@@ -371,16 +371,16 @@ Fable 5 页面建议长自主运行时按间隔自查，并说独立的、干净
 
 通用 prompting 页对所有点名模型的技巧有一条提醒：
 
-> "Where a technique names a specific model, treat it as measured on that model and re-check it against your own evals before applying it to another."
+> "Treat a technique that names a model as measured on that model. Before you apply it to another model, test it against your own evaluations."
 
 每个后继模型的页面又各自说了一句前代的做法还能不能用：
 
 - **Opus 5.5**：`Existing Claude Opus 5 prompts should perform well without changes, and the patterns in Prompting Claude Opus 5 remain a reasonable starting point.` 迁移指南另有一句 `Instructions tuned for Claude Opus 5's behavior might no longer be needed`。
 - **Sonnet 5.5**：`Existing Claude Sonnet 5 prompts should perform well without changes`，后半句和 Opus 5.5 的一样。
-- **Haiku 5.5**：`Existing Claude Haiku 4.5 prompts should perform well without changes.`
+- **Haiku 5.5**：`Existing Claude Haiku 4.5 prompts should perform well without changes, unless they ask the model to write its reasoning in the response`。
 - **Fable 5.2**：**没有这样的话**。它写的是：
 
-> "When you migrate to Claude Fable 5.2, review your prompts. In Anthropic's testing, some instructions written for earlier models raised cost, caused side effects, or no longer had an effect."
+> "As you migrate to Claude Fable 5.2, review your prompts and harnesses. In Anthropic's testing, some instructions and interventions designed for earlier models raised cost, caused side effects, or no longer had an effect."
 
 迁移指南那句 `Migration is mostly drop-in` 讲的是 API 层面。
 
@@ -433,43 +433,43 @@ When you use a tool, you may say a brief sentence first. If no tool can express 
 
 ### 6.2 Claude Fable 5.2 / Mythos 5.2
 
-2026 年 11 月 9 日发布，Fable 5.1 随之进入「Legacy models (still available)」列表。$8 / $40 每 MTok（Fable 5.1 是 $10 / $50）；1M token 上下文；最大输出 128K；adaptive thinking 始终开启且无法关闭；延迟标注 Moderate，和 Opus 5.5 相同。**effort 默认值按界面不同**：Claude API 上是 `high`，Claude Code 和 Claude 应用里是 `medium`。选型页称它是 `Anthropic's most capable model open to all customers`，`built for demanding reasoning and long-horizon agentic work`。Mythos 5.2 能力相同，只提供给通过 Anthropic 验证计划（例如 Cyber Verification Program）认证的组织。Fable 5.2 要求 30 天数据保留，zero data retention 下不可用（除非 Anthropic 明确授权）。
+2026 年 11 月 9 日发布；Fable 5.1 现在在它的官方页面上标为 legacy 模型（仍可用）。$8 / $40 每 MTok（Fable 5.1 是 $10 / $50）；1M token 上下文；最大输出 128K；adaptive thinking 始终开启且无法关闭；延迟标注 Moderate，和 Opus 5.5 相同。**effort 默认值按界面不同**：Claude API 上是 `high`，Claude Code 和 Claude 应用里是 `medium`。选型页称它是 `Anthropic's most capable model open to all customers`，`built for demanding reasoning and long-horizon agentic work`。Mythos 5.2 能力相同，只提供给通过 Anthropic 验证计划（例如 Cyber Verification Program）认证的组织。Fable 5.2 要求 30 天数据保留，legacy zero data retention（Legacy ZDR）下不可用（除非 Anthropic 明确授权）。
 
 能力最强和默认该选哪个不是同一件事：选型矩阵仍然是 `Most workloads start with Claude Opus 5.5`。什么时候从 Opus 5.5 换到 Fable 5.2，官方几处的说法不完全一样，skill 按 2026-11-09 那篇选型文章的步骤走（6.5 节）。
 
-**为什么 Fable 5.1 退出了范围。** 没有哪个官方页面在任何一点上推荐它而不是 Fable 5.2：它在 legacy 列表里；它自己的 overview 写着 `you should consider migrating to Claude Fable 5.2`；它更贵；Fable 5.2 专页说 Fable 5.2 在 `low` 的分数 `sat close to Claude Fable 5.1's scores at higher effort levels`。方向相反的分数和成本测量只在成本页上：DeepResearch Bench II 上，Fable 5.2 在各档位比 Fable 5.1 便宜 20% 到 61%，分数低 4.7 到 7.0 分；SWE-bench Pro 子集上，Fable 5.2 在 `high` 解出的任务更多（96.3% 对 92.4%），每个解出的任务却更贵（$1.39 对 $1.17）。成本页紧挨着研究基准那组数字的建议不是「留在 Fable 5.1」，而是 `Measure what a more expensive model buys on your own workload`。所以 skill 把这组测量记在 models.md，Fable 5.1 和 Opus 5、Fable 5 一样，只作为具体措辞的出处、迁移的起点、或现行页面点名的对照出现。
+**为什么 Fable 5.1 退出了范围。** 没有哪个官方页面在任何一点上推荐它而不是 Fable 5.2：它在官方页面上标为 legacy 模型；它自己的 overview 写着 `you should consider migrating to Claude Fable 5.2`；它更贵；Fable 5.2 专页说官方测试中它在 `low` 下 `it scored close to what Claude Fable 5.1 did at higher effort`。方向相反的分数和成本测量只在成本页上：DeepResearch Bench II 上，Fable 5.2 在各档位比 Fable 5.1 便宜 20% 到 61%，分数低 4.7 到 7.0 分；SWE-bench Pro 子集上，Fable 5.2 在 `high` 解出的任务更多（96.3% 对 92.4%），每个解出的任务却更贵（$1.39 对 $1.17）。成本页紧挨着研究基准那组数字的建议不是「留在 Fable 5.1」，而是 `Measure what a more expensive model buys on your own workload`。所以 skill 把这组测量记在 models.md，Fable 5.1 和 Opus 5、Fable 5 一样，只作为具体措辞的出处、迁移的起点、或现行页面点名的对照出现。
 
-**旧 prompt 怎么办——这是和前两次升级最不一样的地方。** Fable 5.1 的专页写着现有 Fable 5 prompt 应当无需修改就能表现良好，本文和 skill 据此把 Fable 5 的 prompt 块沿用到 Fable 5.1。Fable 5.2 的页面没有这句话，只有 6.0 节引的那句 `When you migrate to Claude Fable 5.2, review your prompts.`它的 prompting 页没有逐字重刊任何一段带 Fable 标注的旧块。所以 Fable 5.1 和 Fable 5 的条目在 skill 里一律标成「在 Fable 5.1 上测得」或「在 Fable 5 上测得」；同一个问题 Fable 5.2 页面给了新措辞的，条目会指过去。
+**旧 prompt 怎么办——这是和前两次升级最不一样的地方。** Fable 5.1 的专页写着现有 Fable 5 prompt 应当无需修改就能表现良好，本文和 skill 据此把 Fable 5 的 prompt 块沿用到 Fable 5.1。Fable 5.2 的页面没有这句话，只有 6.0 节引的那句 `As you migrate to Claude Fable 5.2, review your prompts and harnesses.` 它的 prompting 页没有逐字重刊任何一段带 Fable 标注的旧块。所以 Fable 5.1 和 Fable 5 的条目在 skill 里一律标成「在 Fable 5.1 上测得」或「在 Fable 5 上测得」；同一个问题 Fable 5.2 页面给了新措辞的，条目会指过去。
 
 **Fable 5.2 页面写明的倾向。** skill 的 models.md 有完整的表，这里只列理解 skill 规则需要的几条：
 
 | 倾向（Fable 5.2 页面的描述） | 修法 | skill 里对应 |
 |---|---|---|
-| 长的多步任务上有时没做完就结束回合：结尾列出还剩什么、提出可以继续、或停在超时这类普通障碍上；`low` 和 `medium` 下更常见 | 片段 4.37。它区分两类障碍：普通障碍先诊断再绕过去，有人特意设的阻断不碰、如实报告。官方回放 `medium` 下的编码会话：留下可做工作就结束的会话约少一半，输出 token 多约 30%；请示许可或提出可以继续的结尾大多没了，但列出还剩什么然后停的那种结尾还在。模型因此更少发问，风险或不可逆操作的确认步骤要自己保留 | 第 8 节速查；第 7 节自检 |
-| system prompt 里的审批规则会被照字面执行 | 规则点名覆盖哪些具体动作；让它继续时说清要它做什么（官方例子 `Yes, run the migration on the staging database`），而不是一句 "continue" | 第 7 节自检；models.md；场景 A「一次说清楚」 |
-| 谨慎类指令在记忆、笔记、指令文件和 agent 之间的消息里越积越多，它照得很紧，于是可能要不必要的审批、压着例行工作不做（少数早期测试者见过，多在几个 agent 协作的场合） | 删掉不再需要的笔记；点名哪些步骤不需要审批（官方测试里，笼统地叫它放手去做没有带来变化）；检查 reviewer agent 附带了什么；把例外写进规则本身。风险或不可逆操作的确认步骤自己保留 | 3.3、3.5、3.13 |
-| 对 prompt 里代码归谁的说法照得很紧：没说归属时倾向于往现有结构上加东西（哪怕重复已有代码），旁边的问题只报告不修 | 想让它边做边改善结构用 4.38；代价是输出 token 约 1.5 倍、会做没人要求的改动、收尾总结常漏掉小改动，所以要看 diff。用户希望改动尽量小时不要加 | 第 8 节速查 |
-| 叫它少思考的句子在 `medium` 及以上不管用；`high` 及以上它几乎每次回复前都思考，包括回一句问候 | `Remove these lines and lower the effort level` | 3.10 |
+| 长的多步任务上有时没做完就结束回合：结尾列出还剩什么、提出可以继续、或停在超时这类普通障碍上；`low` 和 `medium` 下更常见 | 片段 4.37。它告诉模型：普通障碍（报错、超时、工具失败）先诊断再绕过去；有人特意设的阻断（比如标了不许动的文件）不碰并如实报告。官方回放了一个 agentic 编码产品在 `medium` 下的会话：用了这段文字的一个版本后，留下还能接着做的工作就结束的会话约少一半，输出 token 多约 30%；请示许可或提出可以继续的结尾大多没了，但列出还剩什么然后停的那种结尾还在。模型因此更少发问，风险或不可逆操作的确认步骤要自己保留 | 第 8 节速查；第 7 节自检 |
+| system prompt 里的审批规则要具体到动作 | 规则点名覆盖哪些具体动作；让它继续时说清要它做什么（官方例子 `Yes, run the migration on the staging database`），而不是一句 "continue" | 第 7 节自检；models.md；场景 A「一次说清楚」 |
+| 谨慎类指令在记忆、笔记和指令文件里越积越多，它照得很紧，于是可能要不必要的审批、压着例行工作不做（早期测试里 Anthropic 多在几个 agent 协作的场合见到） | 删掉不再需要的笔记；点名哪些步骤不需要审批（笼统地叫它放手去做太含糊，要列出它可以自己做的例行步骤）；检查验证步骤（`stop and review at the first error` 这类条件会挡住自主工作）；把例外写进规则本身（写 `ask for approval before deleting files`，不写 `never delete files`）。风险或不可逆操作的确认步骤自己保留 | 3.3、3.5、3.13 |
+| 对 prompt 里代码归谁的说法照得很紧：没说归属时倾向于往现有结构上加东西（哪怕重复已有代码）；专页开头列的症状还有一条，发现问题只报告、放着不修 | 想让它边做边改善结构用 4.38：官方在小型编码任务上测得，不加这句，合并重复代码的运行不到 10%；加了，约 75%。代价是输出 token 多约 70% 到 80%、会做没人要求的改动、收尾的 PR 总结常漏掉小改动，所以 diff 和总结都要看。用户希望改动尽量小时不要加；限范围的规则抵消不了它（同一个 prompt 前面写了这样一条，它仍在过半的运行里合并了重复代码） | 第 8 节速查 |
+| 叫它少思考的句子在 `medium` 及以上不管用；`high` 及以上它几乎每次回复前都思考，包括回一句问候 | `Remove such lines and lower the effort level` | 3.10 |
 | 照得很紧的还有文风规则：硬性上限（官方例子 `one instruction per sentence, in 20 words or fewer`）可能让文字一顿一顿的 | 先删掉不再需要的文风规则，再加 4.40 | 3.13；第 8 节「长度控制」 |
-| effort 几乎不改变回复长度 | `Effort barely changes how long the model's replies are. To change the length and tone of a reply, use your prompt.` | 第 1 节变量表；第 8 节「长度控制」 |
+| effort 对回复长度影响很小 | `Effort has little effect on the length of assistant turn responses. Use prompting to change the length and tone of replies.` | 第 1 节变量表；第 8 节「长度控制」 |
 | 长串工具调用期间有时很少写给用户看的文字 | 先确认客户端收得到：播报以 progress-update `thinking` 块返回，默认 `display: "omitted"` 下为空，设 `"updates"` 或 `"summarized"`；还不够再用 4.3 的 Fable 5.2 块或 4.39 | 第 8 节速查 |
 | harness 写进 prompt 的 token 预算，预算大小会改变它花多少 | 去掉预算试一下：官方在 `high` 和 `xhigh` 的编码任务上测得，去掉一个大预算后成本下降、表现相当 | 3.13 |
 | Opus 5.5 给 chat 的那两句（4.34，让它把已答过的当定论）在它身上有副作用：追问轮次的思考少了，但它远不如原来那样会指出自己早先答案里的错 | 希望它持续复查的地方不要加；别处先测 | 3.13 |
-| 委派多少子智能体取决于 harness 和任务；高档位下观察到它用子智能体复查自己的工作 | 先查 system prompt、skills、agent 文件里叫它委派的句子；原话 `subagents can account for a large part of what a session costs, so check which model your harness runs subagents on by default` | 第 2 节子智能体；3.13 |
+| 委派多少子智能体取决于 harness 和任务；高档位下观察到它在 agentic 编码产品里用子智能体复查自己的工作 | 先查 system prompt、skills、agent 文件里叫它委派的句子；原话 `subagents can account for a large part of what a session costs, so check which model your subagents use by default` | 第 2 节子智能体；3.13 |
 
 **在前代 Fable 页面上测得的。** Fable 5.1 专页（仍在线；它的 what's-new 页和迁移指南已重定向）上的几个倾向——一轮只发一个工具调用、文风更密、聊天里格式更少、摘要照搬原文不标引用、`low` 下凭记忆作答、小改动整文件重写、`xhigh`/`max` 下长交付物先在思考里起草一遍——Fable 5.2 的页面既没重述也没撤回，skill 把它们放在「在 Fable 5.1 上测得」的表里。Fable 5 专页上的也一样：长回合、任务模糊时过度规划、长跑中编造进度、未被要求的动作、提议开新会话、为旧模型写的 skill 过于规定化。最后这条的原话是：
 
 > "Skills developed for prior models are often too prescriptive for Claude Fable 5 and can degrade output quality."
 
-**旧 skill 不只是无用，它还可能主动拖低质量**——这是在 Fable 5 上测得的。在 Fable 5.2 上是否成立，官方两边都没说；Fable 5.2 的页面给的是它自己的一张复查清单（"Review instructions written for earlier models"，skill 3.13），skills 和 agent 文件都在复查范围里。
+**旧 skill 不只是无用，它还可能主动拖低质量**——这是在 Fable 5 上测得的。在 Fable 5.2 上是否成立，官方两边都没说；Fable 5.2 的页面给的是它自己的一张复查清单（"Review prompts and harnesses designed for earlier models"，skill 3.13），skills 和 agent 文件都在复查范围里。
 
-**不再收的。** 前代 Fable 页面还有四条说法，Fable 5.2 的页面讲的是另一回事，所以不再作为对 Fable 5.2 的建议：一条是它更主动派并行子智能体、应当鼓励（Fable 5 页面；5.2 页面：先查委派指令，注意子智能体成本）；一条是一句简短指令就能管住一类行为（Fable 5 页面；5.2 页面：规则照字面执行，要点名具体动作，官方测试里笼统的一句没有带来变化）；一条是做开放式功能时多交、高 effort 下做没人要求的整理和重构（Fable 5.1 和 Fable 5 页面，片段 4.6；5.2 页面：没说代码归谁时它倾向于往现有结构上加、旁边的问题只报告不修，说代码归它之后才写到没人要求的改动）；一条是复杂的异步任务上只描述下一步而不去做（Fable 5.1 页面，片段 4.18；5.2 页面对同一类问题给了新措辞 4.37）。4.6 和 4.18 仍在 skill 的 snippets.md 里，标着各自是在哪个模型上测得的。本文早先还写过 Fable 是延迟最慢的模型、长回合里会安静好几分钟、档位越高提升越大；这些都出自前代页面，而 Fable 5.2 标注的延迟是 Moderate，它的页面说 `Most of the gain in capability is already present at high`，所以一并删掉了。
+**不再收的。** 前代 Fable 页面还有四条说法，Fable 5.2 的页面讲的是另一回事，所以不再作为对 Fable 5.2 的建议：一条是它更主动派并行子智能体、应当鼓励（Fable 5 页面；5.2 页面：先查委派指令，注意子智能体成本）；一条是一句简短指令就能管住一类行为（Fable 5 页面；5.2 页面：带 "never" 的指令它当作绝对的，审批规则要点名具体动作，笼统地叫它放手去做太含糊）；一条是做开放式功能时多交、高 effort 下做没人要求的整理和重构（Fable 5.1 和 Fable 5 页面，片段 4.6；5.2 页面：没说代码归谁时它倾向于往现有结构上加，开头列的症状里有发现问题只报告、放着不修，说代码归它之后才写到没人要求的改动）；一条是复杂的异步任务上只描述下一步而不去做（Fable 5.1 页面，片段 4.18；5.2 页面对同一类问题给了新措辞 4.37）。4.6 和 4.18 仍在 skill 的 snippets.md 里，标着各自是在哪个模型上测得的。本文早先还写过 Fable 是延迟最慢的模型、长回合里会安静好几分钟、档位越高提升越大；这些都出自前代页面，而 Fable 5.2 标注的延迟是 Moderate，它的页面说 `Most of the gain in capability is already present at high`，所以一并删掉了。
 
-**API 层要知道的（仅自己拼请求时）。** prefix check 对 Fable 5.2 的所有账号生效：`system`、`tools` 或更早的消息变了之后再回传 thinking 块，可能返回 400，所以历史只追加不修改，每轮的提醒用 turn-scoped system message，prompt 上的改动只在新会话里做。只有 Fable 5.2 和 Mythos 5.2 读得了 Fable 5.2 的 thinking 块，路由或 fallback 把对话换到别的模型之后，之后的轮次就没有它的推理了。会话中途改 effort 用按消息设置（beta），不改顶层值。详见第 7.6 节和 skill 的 agents.md。
+**API 层要知道的（仅自己拼请求时）。** Fable 5.2 上通不过 prefix check 的请求返回 400：`system`、`tools` 或更早的消息变了之后再续一个存下来的会话，就可能通不过，所以历史只追加不修改，每轮的提醒用 turn-scoped system message，prompt 上的改动只在新会话里做。只有 Fable 5.2 和 Mythos 5.2 读得了 Fable 5.2 的 thinking 块，路由或 fallback 把对话换到别的模型之后，之后的轮次就没有它的推理了。会话中途改 effort 用按消息设置（beta），不改顶层值。详见第 7.6 节和 skill 的 agents.md。
 
 ### 6.3 Claude Sonnet 5.5 与 Claude Haiku 5.5
 
-2026-10-23 那一轮它们已经发布，但默认推荐没变，skill 让它们留在范围之外。这一轮进入范围，是因为 skill 现在要在整个现行阵容里选模型——包括子智能体，而选型矩阵把子智能体任务列在 Haiku 5.5 名下。它们的 API 行为在三处和另外两个模型不一样，正是第 4 章那张按模型的表存在的原因。
+2026-10-23 那一轮它们已经发布，但默认推荐没变，skill 让它们留在范围之外。这一轮进入范围，是因为 skill 现在要在整个现行阵容里选模型——包括子智能体，而选型矩阵把子智能体任务列在 Haiku 5.5 名下。它们的 API 行为在两处和另外两个模型不一样，正是第 4 章那张按模型的表存在的原因。
 
 **Sonnet 5.5**（2026-09-28 发布，$2 / $10 每 MTok，延迟标注 Fast）。官方定位 `The best combination of speed and intelligence`；专页同时写明 `For the hardest long-horizon work, an Opus model is the better choice.` 片段 4.16 和 4.25 出自 Sonnet 5 页面，凭的是 Sonnet 5.5 页面那句 `Existing Claude Sonnet 5 prompts should perform well without changes`。理解 skill 规则需要知道的几处：
 
@@ -479,7 +479,7 @@ When you use a tool, you may say a brief sentence first. If no tool can express 
 - 叫它少思考 `doesn't reliably reduce its thinking`
 - 用户中途发来的真消息有时被当成注入，尤其是放在 `tool_result` 块里的时候
 
-**Haiku 5.5**（2026-10-07 发布；prompt 不超过 100,000 token 时 $0.10 / $0.50 每 MTok，超过时 $0.50 / $2.50；延迟标注 Fastest；默认 `medium`）。官方定位 `For high-volume, latency-sensitive tasks such as classification, extraction, and routing`；专页写明 `Existing Claude Haiku 4.5 prompts should perform well without changes.` 它是第一个有 effort 档位的 Haiku。三处 API 行为和另外三个模型都不一样：`high` 及以下可以关掉 thinking；接受强制 `tool_choice`；没有 `reasoning_extraction` 拒绝类别。prompt 层面：给了搜索工具就要给当天日期（4.47）；`low` 和 `medium` 下有时没跑检查就报告代码改动完成（4.46，与 Sonnet 5.5 页面的原文相同）；部署成 chatbot 时可能被用户磨得不守 system prompt（4.50）。
+**Haiku 5.5**（2026-10-07 发布；prompt 不超过 100,000 token 时 $0.10 / $0.50 每 MTok，超过时 $0.50 / $2.50；延迟标注 Fastest；默认 `medium`）。官方定位 `For high-volume, latency-sensitive tasks such as classification, extraction, and routing`；专页写明 `Existing Claude Haiku 4.5 prompts should perform well without changes, unless they ask the model to write its reasoning in the response`。它是第一个有 effort 档位的 Haiku。两处 API 行为和另外三个模型都不一样：`high` 及以下可以关掉 thinking；接受强制 `tool_choice`。和另外三个模型一样，它有 `reasoning_extraction` 拒绝类别，沿用句里的那个例外就是这么来的。prompt 层面：给了搜索工具就要给当天日期（4.47）；`low` 和 `medium` 下有时没跑检查就报告代码改动完成（4.46，与 Sonnet 5.5 页面的原文相同）；部署成 chatbot 时可能被用户磨得不守 system prompt（4.50）。
 
 ### 6.4 effort 参数
 
@@ -512,9 +512,9 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 - effort 是**行为信号，不是硬性 token 预算**——官方原文：`Effort is a behavioral signal, not a strict token budget. At lower effort levels, Claude still thinks on sufficiently difficult problems, but thinks less than it would at higher effort levels for the same problem.`
 - 它影响**全部输出** token：正文、工具调用、思考
 - **低 effort 意味着工具调用更少、更简短**；低档位往往会合并操作、跳过前言，完成后给简短的确认，高档位则可能更多工具调用、先讲计划、给详细总结。这一点常被忽略——**effort 不只是「想多久」，也是「做多少」**
-- **在 Fable 5.2 上，effort 几乎不改变回复长度**（它的页面写明；Opus 5 页面也说降 effort 不能可靠缩短可见输出）。长度写在 prompt 里，这是 skill 第 8 节「长度控制」的依据
+- **在 Fable 5.2 上，effort 对回复长度影响很小**（它的页面写明；Opus 5 页面也说降 effort 不能可靠缩短可见输出）。长度写在 prompt 里，这是 skill 第 8 节「长度控制」的依据
 - **按工作负载显式设定 effort**，而不是拿一个档位跑遍所有场景
-- **依赖缓存的会话里，顶层 effort 保持不变**——官方原文：`Changing the top-level effort value between requests invalidates prompt caching, so vary it across workloads rather than within a conversation that relies on cache hits. On models that support it, use a per-message effort change instead, which preserves the cache.` 四个现行模型都支持按消息改 effort（beta）：一条 `content` 为空、`output_config.effort` 设为新档位的 `role: "system"` 消息。紧跟在带新输入的 user 消息之后时，它决定对那条消息的回复用什么档位；放在别处则从下一条带新输入的 user 消息起生效（只装着 `tool_result` 块的不算）。Sonnet 5.5 用 `between_tools`、或 Haiku 5.5 关掉 thinking 时，按消息改 effort 返回 400
+- **依赖缓存的会话里，顶层 effort 保持不变**——官方原文：`Changing the top-level effort value between requests can invalidate all or part of the prompt cache, so vary it across workloads rather than within a conversation that relies on cache hits. On models that support it, use a per-message effort change instead, which preserves the cache.` 四个现行模型都支持按消息改 effort（beta）：一条 `content` 为空、`output_config.effort` 设为新档位的 `role: "system"` 消息。紧跟在带新输入的 user 消息之后时，它决定对那条消息的回复用什么档位；放在别处则从下一条带新输入的 user 消息起生效（只装着 `tool_result` 块的不算）。Sonnet 5.5 用 `between_tools`、或 Haiku 5.5 关掉 thinking 时，按消息改 effort 返回 400
 - 高 effort 时要给 `max_tokens` 留余量（它是思考 + 正文的**总**上限），而且即使思考文本不返回给你，思考也计入这个上限。Opus 5.5 面向 agentic 编码的长回合，页面写的是 `a max_tokens of 128,000, the model's maximum, has worked well in Anthropic's testing`；Sonnet 5.5 做 agentic 编码同样设 128,000 并用流式；Fable 5.2 从 `high` 起就要设大。Claude Code 和 Claude 应用里这个值由客户端管
 
 > 顺带一提：Claude Code 里的 `ultracode` **不是**一个额外的 API effort 档位。[dynamic workflows 页面](https://code.claude.com/docs/en/workflows)的定义是 `a Claude Code setting that turns on automatic workflow orchestration for the session, at whichever effort level the session runs at`——它是会话级设置，Messages API 里并不存在这个档位。作为关键词写进 prompt 时，它只让那一个任务以 workflow 方式运行：`To run a single task as a workflow without changing the session's effort level, include the keyword ultracode in your prompt`。
@@ -548,7 +548,7 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 | Haiku 5.5 | `medium` | 知识工作、较长的 agent 任务、严格遵循指令 → `high`。`xhigh`/`max` 只在评测显示质量提升时用，并同时拿 Sonnet 5.5 比一比 | chat、短工具任务、简单的高吞吐请求 → `low` |
 | Sonnet 5.5 | API `high`；Claude Code `medium` | 说清了的 agentic 编码和多步工具使用从 `medium` 起，更难或更长的 → `high`。`xhigh`/`max` 只在评测显示质量提升时用 | chat 和延迟敏感的工作 → `medium` 或 `low` |
 | Opus 5.5 | `medium` | 需要验证、或很可能有边界情况的工作 → `high`（model-config 页的例子是在现有代码库里修 bug）。`Reserve xhigh and max for work where you've measured a quality gain`；选型文章另说，难任务上把 Opus 5.5 提到 `high` 以上之前，先试 Fable 5.2 | 评测显示质量不掉 → `low` |
-| Fable 5.2 | API `high`；Claude Code 和 Claude 应用 `medium` | 困难的编码、研究、agentic 工作和长时间无人值守的运行 → `high`。`Most of the gain in capability is already present at high`，`Above high, gains are uneven and depend on the task`；`xhigh` 留给最难的长时间工作且测到了提升，`max` 用来测上限 | 质量不掉的地方 → `medium`；快速来回、说清了的任务、高吞吐 → `low` |
+| Fable 5.2 | API `high`；Claude Code 和 Claude 应用 `medium` | 困难的编码、研究、agentic 工作和长时间无人值守的运行 → `high`。`Most of the gain in capability is already present at high`，`Above high, gains are uneven and task-dependent`；`xhigh` 留给最难的长时间工作且测到了提升，`max` 用来测上限 | 质量不掉的地方 → `medium`；快速来回、说清了的任务、高吞吐 → `low` |
 
 **模型不够好时的顺序。** 选型文章给了三步，依次做：
 
@@ -562,16 +562,17 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 - **过了 `high` 就两条路都比一比**：选型文章说，再升一档 effort 的花费可能和换一个更大的模型一样多；已经过了 `high`，就试上一档模型配更低的 effort
 - **升 effort 补不了模型没有的知识或能力**，那种情况要换模型（选型文章）
 - **成本太高、质量没问题**：在现在这个模型上试更低的 effort（成本页）
-- **不要把别的模型上调好的档位照搬过来**：Fable 5.2 页面原话 `rerun your effort sweep instead of carrying over a setting you tuned on Claude Fable 5.1 or Claude Opus 5.5`
+- **不要把别的模型上调好的档位照搬过来**：Fable 5.2 页面原话 `rerun your effort sweep rather than carrying over a setting you tuned on Claude Fable 5.1 or Claude Opus 5.5`
 - **按每个完成的任务比成本**：`Compare models on cost per completed task, not per token`
 
 **下面几处官方说法不完全一致，skill 第 2 节列出了它们，交付说明里用到哪一处就点到哪一处（场景 B 还有一处，支持站的 `try Extra high (xhigh) first`，见 6.4 节）：**
 
 - **什么时候从 Opus 5.5 换到 Fable 5.2。** 选型文章说 Opus 5.5 在 `high` 下仍然不够时；choosing-a-model 页说评测在 `xhigh` 或 `max` 下仍然不够时；Fable 5.2 的 what's-new 页、models overview 和成本页说 `at higher effort` 仍然不够时。成本页的 "Start here" 表又是一种写法：质量不够时，降过 effort 就先恢复，否则 `try the next tier up at its default effort`。skill 按选型文章那三步走，因为它是几处里唯一把自我验证放在第一步的
 - **研究类任务。** 任务表和选型矩阵都把深度研究放在 Fable 5.2 名下；成本页在 DeepResearch Bench II 上测得 Fable 5.2 的成本是 Opus 5.5 的 2.9 倍、分数低 1.9 分，紧挨着这组数字的建议是 `Measure what a more expensive model buys on your own workload`。（成本页另一句 `On research tasks, measure the model you ship` 在讲 effort 的那一节，比的是同一个模型在不同档位上的得失，不是这组跨模型的数字。）两边都是官方的，skill 不替用户挑一边
-- **Fable 5.2 从哪一档起。** 任务表（选型文章）从 `medium` 起，Claude Code 和 Claude 应用里它的默认档也是 `medium`。Fable 5.2 专页、what's-new 页、effort 页和 choosing-a-model 页写的都是从 `high` 起，也就是 Claude API 的默认档；专页原话是 `Start at high, the default on the Claude API`，并说 `high` 适合困难的编码、研究和 agentic 工作。场景 A、B 里 skill 按任务表从 `medium` 起、不够再 `high`；写给 API 的 prompt 按平台页从 `high` 起
+- **Fable 5.2 从哪一档起。** 任务表（选型文章）从 `medium` 起，Claude Code 和 Claude 应用里它的默认档也是 `medium`。Fable 5.2 专页、what's-new 页、effort 页和 choosing-a-model 页写的都是从 `high` 起，也就是 Claude API 的默认档；专页原话是 `Start at high, the default for Claude Fable 5.2 on the Claude API`，并说 `high` 适合困难的编码、研究和 agentic 工作。场景 A、B 里 skill 按任务表从 `medium` 起、不够再 `high`；写给 API 的 prompt 按平台页从 `high` 起
 - **从哪个模型起步。** 选型文章和选型矩阵都让多数工作从 Opus 5.5 起。choosing-a-model 页另给了一条效率优先的路：先用 Haiku 5.5，只在有具体能力缺口时才升级。它列的适用情况是初期原型和开发、延迟要求紧的应用、对成本敏感的实现、大量而直接的任务。skill 按任务表走；用户的任务属于这四种情况时，把这条路也告诉用户
 - **Claude Code 里日常编码用哪个模型。** 选型文章让日常工程从默认的 Opus 5.5 起。Claude Code 最佳实践说 `the default Opus 5.5 handles most coding well and Sonnet costs less on routine work`。Claude Code 成本页说 `Sonnet handles most coding tasks well and costs less than Opus. Reserve Opus for complex architectural decisions or multi-step reasoning.` skill 按任务表走：范围清楚的编码用 Sonnet 5.5，其余日常工程从 Opus 5.5 起
+- **Claude 应用里做知识工作用哪个模型。** 任务表把日常的文档、幻灯片、表格放在 Sonnet 5.5 上。Anthropic 2026-11-12 的文章「Using Claude Opus 5.5 as your daily driver for knowledge work」说 Opus 5.5 是 Claude 里 Pro、Max、Ultra 和 Team 计划上的默认模型，`We recommend it as your daily driver for knowledge work`；它把 Sonnet 5.5 放在范围清楚、brief 明确的任务上，把最吃推理、跑得最久的工作放在 Fable 5.2 上。场景 B 里 skill 这样取：brief 明确的成稿任务按任务表用 Sonnet 5.5，要下判断的研究、分析和成品文档从 Opus 5.5 起
 
 **在 Claude Code 里**，四个现行模型都从 `medium` 起；Fable 模型在任何计划上都不是默认，要用 `/model fable` 显式选。Claude Code 最佳实践说 `medium` 是 `plenty for everyday feature work with a clear scope`；对错取决于容易漏掉的情况时（不是你写的代码里的 bug、flaky test、要找出旧结构所有读取方的 schema 变更）升到 `high` 或 `xhigh`；来回很快、每个结果都会看时降到 `low`；`max` 留给想让它自己啃下来的难题，普通任务上容易想过头；只有下一条消息需要更深推理时，在那条 prompt 里写 `ultrathink`。
 
@@ -579,13 +580,13 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 
 ### 6.6 子智能体与用量
 
-**为什么子智能体要单独选。** Claude Code 里没指定模型的子智能体跟主会话用同一个模型。所以主会话一旦选了 Fable 5.2，它派出的子智能体默认也跑在 Fable 5.2 上（有几个例外：内置的 Explore 在用订阅登录时跑在 `opus` 别名指向的模型上，statusline-setup 和 claude-code-guide 分别固定用 Sonnet 和 Haiku；设了 `CLAUDE_CODE_SUBAGENT_MODEL` 时默认值也会变）。Fable 5.2 页面那句 `subagents can account for a large part of what a session costs, so check which model your harness runs subagents on by default` 就是冲着这个来的。
+**为什么子智能体要单独选。** Claude Code 里没指定模型的子智能体跟主会话用同一个模型。所以主会话一旦选了 Fable 5.2，它派出的子智能体默认也跑在 Fable 5.2 上（有几个例外：内置的 Explore 在用订阅登录时跑在 `opus` 别名指向的模型上，statusline-setup 和 claude-code-guide 分别固定用 Sonnet 和 Haiku；设了 `CLAUDE_CODE_SUBAGENT_MODEL` 时默认值也会变）。Fable 5.2 页面那句 `subagents can account for a large part of what a session costs, so check which model your subagents use by default` 就是冲着这个来的。
 
 | 子智能体做什么 | 模型 | 官方依据 |
 |---|---|---|
 | 搜索文件、读日志、做摘要、检查文档链接 | `haiku` 或 `sonnet`，effort 用该模型的默认档 | 选型文章的任务表；Claude Code 最佳实践：`Set model: haiku in a subagent's definition if its work is simple` |
 | 高吞吐、产出能校验的批量工作 | 先试 `haiku` | 成本页 "Start here" 表 |
-| 超出一个上下文窗口的工作，拆成每部分一个子智能体 | 比主会话便宜的模型；Opus 5.5 做编排者时，官方测得保住分数的是 `sonnet`，`haiku` 也测了，分数明显更低 | 成本页：Opus 5.5 配 Sonnet 5.5 子智能体，比每部分一个 Opus 5.5 会话便宜约三分之一，分数相当；配 Haiku 5.5 子智能体分数明显更低；编排者换成 Fable 5.2，成本高 19%，分数相当 |
+| 超出一个上下文窗口的工作，拆成每部分一个子智能体 | 比主会话便宜的模型；Opus 5.5 做编排者时，官方测得保住分数的是 `sonnet`，`haiku` 也测了，分数明显更低 | 成本页：Opus 5.5 配 Sonnet 5.5 子智能体，比每部分一个默认档的 Opus 5.5 会话便宜约三分之一，分数相当；配 Haiku 5.5 子智能体分数明显更低；编排者换成 Fable 5.2，成本高 19%，分数相当 |
 | agent team 的队友 | `sonnet` | Claude Code 成本页：`Use Sonnet for teammates` |
 
 选型文章给的分工原则：`Keep small models on work where a mistake is cheap to spot, like finding files, running tests and reading logs. Keep code edits and judgment calls on the main model.`
@@ -694,9 +695,9 @@ Claude 应用里每个模型的推荐档在菜单里标着 "Default"；发布公
 
 会话中工具变更是第四条的新官方做法：在 `tools` 里一开始就声明全套工具，之后用 `role: "system"` 消息里的 `tool_addition` / `tool_removal` 块从对话的某一点起提供或撤回某个工具（beta）。从 2026 年 9 月 22 日起，`tool_addition` 还可以直接带上一个首个请求时谁都不知道的工具的完整定义。`tools` 数组始终不变，所以缓存前缀——以及四个现行模型上它后面的 thinking 块——都保持有效。
 
-后面那半句现在比缓存还要紧：四个现行模型的 thinking 块都只对产生它时前面的内容有效，改了 `system`、`tools` 或更早的消息再回传，就通不过 prefix check。在 Messages API 上，Fable 5.2 对所有账号都直接返回 400；Opus 5.5、Sonnet 5.5、Haiku 5.5 对 2026-08-31 及之后创建的账号返回 400（Message Batches API 里，这些情况改为丢掉通不过的块）。会踩到 prefix check 的改动大多也会重置缓存，修法也一样：提醒用 turn-scoped system message，改指令和工具用会话中 system 消息和工具变更，而不是重写 `system` 或 `tools`。
+后面那半句现在比缓存还要紧：四个现行模型的 thinking 块都只对产生它时前面的内容有效，改了 `system`、`tools` 或更早的消息再回传，就通不过 prefix check。通不过时会怎样，按模型不同（Claude API 和部分云平台，Messages API，`prefix_mismatch_behavior` 没设时）。Fable 5.2 和 Mythos 5.2 返回 400。Opus 5.5、Sonnet 5.5、Haiku 5.5 可能返回 400，也可能不报错；不报错时通不过的块照常到达模型、照常计费，官方要求两种情况都处理。在 Amazon Bedrock 和 Claude Models on Google Cloud（Google managed）上，400 适用于 2026-08-31 及之后才首次在该平台用 Claude 的账号或项目，更早的两种情况都可能。Message Batches 的条目没设这一项时不报错，API 可能丢掉通不过的块。会踩到 prefix check 的改动大多也会重置缓存，修法也一样：提醒用 turn-scoped system message，改指令和工具用会话中 system 消息和工具变更，而不是重写 `system` 或 `tools`。
 
-这条也解释了第 6.4 节那个看起来很随意的提醒——**依赖缓存的会话里顶层 effort 保持不变**：同样是会破坏缓存（按消息改 effort 正是为了不动前缀就换档位）。
+这条也解释了第 6.4 节那个看起来很随意的提醒——**依赖缓存的会话里顶层 effort 保持不变**：同样可能让缓存全部或部分失效（按消息改 effort 正是为了不动前缀就换档位）。
 
 ### 7.7 什么时候该把 bash 动作提升为专用工具
 
@@ -745,7 +746,7 @@ Anthropic 的「Steering Claude Code」一文列了七种方法（这里 CLAUDE.
 | **Rules** | 会话开始或访问文件时 | 中 | 只在代码库某一部分才要紧的规则。**加 `paths:` 限定路径**，只在 Claude 真在那里干活时加载 |
 | **Skills** | 名称 + 描述常驻，正文按需 | 低 | 团队的流程和知识：发版流程、事故手册。有副作用的流程加 `disable-model-invocation: true`，只在你自己输入命令时才跑 |
 | **Subagents** | 隔离上下文，只回最终结论 | 对主上下文低；它自己的请求照样计用量 | 只要结论的侧任务：日志分析、依赖审计 |
-| **Hooks** | 生命周期事件触发，绕过压缩 | 低 | 零例外的规则和**确定性**自动化：格式化、阻断命令。要真正强制，用 `command` 或 `http` 类型的 hook；多数事件上，hook 自己失败或超时时仍会放行，想在这种时候也拦住就设 `onFailure: "block"` |
+| **Hooks** | 生命周期事件触发，绕过压缩 | 低 | 零例外的规则和**确定性**自动化：格式化、阻断命令。要真正强制，用 `command`、`http` 或 `mcp_tool` 类型的 hook；多数事件上，hook 自己失败或超时时仍会放行，想在这种时候也拦住就设 `onFailure: "block"` |
 | **Output styles** | 会话开始，永不压缩 | **高** | 每次回复都要的语气、长度或格式，或者让 Claude 以软件工程师之外的角色工作 |
 | **追加 system prompt** | 以 CLI 参数在启动时传入 | 中 | 脚本和自动化里需要放在 system prompt 层的指令（`--append-system-prompt`） |
 
@@ -847,7 +848,7 @@ skill 的整个架构就是一件事——**每层信息只在需要时才进上
 | 写在 prompt 里 | `run the auth tests after, and keep going until they pass` | Claude 自己判断什么时候满意；任何任务都能用，不需要配置 |
 | 设成 goal | `/goal all tests in tests/auth pass and lint is clean`：每轮之后由另一个模型对照会话检查条件 | 自己盯着时很少需要；用处在长时间的后台运行——Claude 有时在还有未完成项时以进度总结结束回合，goal 会把它送回去 |
 | `Stop` hook | Claude 想结束回合时跑你的脚本，脚本以 exit code 2 退出就把它送回去干活 | 由 Claude Code 强制执行。连续拦截八次且中间没有工具调用时，Claude Code 会放行下一次；用 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` 调这个上限 |
-| 换个没写这段代码的来评 | `/code-review` 在一个没看过这场对话的全新子智能体里审查 diff | 它不受产生这段代码的那套推理影响 |
+| 换个没写这段代码的来评 | `/code-review` 在一个没看过这场对话的全新子智能体里审查 diff | 审查的不是写这段代码的那一个 |
 
 用户说的是没人盯着的长时间运行时，skill 会在交付说明里点一句官方的说法：这种运行靠 `/goal` 或 `Stop` hook 来强制。
 
@@ -892,7 +893,7 @@ Claude 会就没定下来的部分提多选题，一直问到答案够写成 spe
 
 | 旧做法 | 官方现在的说法 |
 |---|---|
-| 把上下文窗口当主要约束、激进地管理 | 多数现行模型有 1M token 窗口，compaction 自动发生，很少会用完。任务之间 `/clear` 仍然值得做 |
+| 把上下文窗口当主要约束、激进地管理 | 多数现行模型有 1M token 窗口，窗口填满之前会自动 compaction，很少会用完。任务之间 `/clear` 仍然值得做。Model configuration 页：原生 1M 窗口的现行模型上，会话默认在约 400K token 处就压缩，有些情况下更晚（比如每个请求带着约 180K token 以上的 system prompt、工具和指令文件，或 Claude Code 版本早于 2.1.334）；`/autocompact 1M` 改回用满 1M |
 | 给老被漏掉的指令加 IMPORTANT 或全大写 | 现行模型照平实的一句话就会做，堆强调多半让它把规则用过头 |
 | 用子智能体保护上下文窗口 | 子智能体仍适合并行、挡住嘈杂输出、独立审查，但每一样都多花 token |
 | 派给子智能体以求更好的答案 | 把同一个任务交给子智能体不会让答案更好；全新的 reviewer 有帮助，是因为它没看过你的推理 |
@@ -914,14 +915,14 @@ Claude 会就没定下来的部分提多选题，一直问到答案够写成 spe
 
 **第 1 周 —— 排毒**
 
-把第 4 章那张表打印出来贴着。检查你手头现有的 prompt，逐条删掉已作废的东西。要迁到 Fable 5.2 的，再过一遍它专页上 "Review instructions written for earlier models" 那张清单（skill 3.13）。
+把第 4 章那张表打印出来贴着。检查你手头现有的 prompt，逐条删掉已作废的东西。要迁到 Fable 5.2 的，再过一遍它专页上 "Review prompts and harnesses designed for earlier models" 那张清单（skill 3.13）。
 
 **第 2 周 —— 练「说清楚」**
 
 每写一个 prompt，用两个检验：
 
 1. 给一个对这个任务所知甚少的人看，他能照着做下来吗？（最佳实践页的检验）
-2. **一个善意的人会怎么误解它？** 这一条出自 Claude Code 团队 Cat Wu 2026-07 的公开对谈，是员工发言，不是官方文档：`you should think about the ways in which it could be misinterpreted by a well-intentioned human, in order to better understand how the model might interpret it`。skill 保留它，是因为 Fable 5.2 的页面写明规则会被照字面执行（第 1 章）
+2. **一个善意的人会怎么误解它？** 这一条出自 Claude Code 团队 Cat Wu 2026-07 的公开对谈，是员工发言，不是官方文档：`you should think about the ways in which it could be misinterpreted by a well-intentioned human, in order to better understand how the model might interpret it`。skill 保留它，是因为 Fable 5.2 的专页写明它把带 "never" 的指令当作绝对的（第 1 章）
 
 **第 3 周 —— 练「减法」**
 
@@ -961,7 +962,7 @@ Lance Martin 的表述是：随着 Claude 变强，harness 里的假设会过期
 3. **查阅**：[Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) + 你在用的模型专页 + [Choosing the right model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) —— 当工具书查，不必通读
 4. **理解原理**：[Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)（2025-09）
 5. **听人怎么说**：[Fireside Chat: Cat Wu & Thariq](https://www.youtube.com/watch?v=uU5Gv2h8-9g)（2026-07）—— 有 [文字稿](https://simonwillison.net/2026/Jul/21/cat-and-thariq/)。这是员工的公开对谈，不是官方文档；本文和 skill 只保留了其中 Cat Wu 的一句检验（第 9 章），其余内容在 2026-11-09 这一轮删掉了
-6. **要带着保留读**：[Best practices for prompt engineering for 2026](https://claude.com/resources/articles/best-practices-for-prompt-engineering)（2025-11）。总纲部分和 `Common mistakes to avoid` 那份清单仍然值得看，第 3.4 节也从它那儿取了一条有价值的补充，skill 里研究类 prompt 允许它说不知道的那句，也是它那个例子的第二句。但它**有三处与现行文档矛盾**：推荐 prefill（现在 API 会拒绝）；称 XML 标签 `less necessary with modern models`（文档仍在推荐）；建议在回复里用 `<thinking>` 标签做结构化的思维链，有 extended thinking 时也这样做（最佳实践页说这样的 prompt 在 Fable 5.2、Opus 5.5 和 Sonnet 5.5 上 `might be declined`）。这三处以文档为准。还有一处只是看起来矛盾：它说过度的角色设定往往没必要，文档则推荐给一个简短的角色；它反对的是长篇人设，不是角色本身，所以两者可以叠加（第 3.4 节）。它还建议先给一个示例、输出仍不合要求时再加，而最佳实践页说给 3–5 个效果最好；skill 按最佳实践页（第 5 节）
+6. **要带着保留读**：[Best practices for prompt engineering for 2026](https://claude.com/resources/articles/best-practices-for-prompt-engineering)（2025-11）。总纲部分和 `Common mistakes to avoid` 那份清单仍然值得看，第 3.4 节也从它那儿取了一条有价值的补充，skill 里研究类 prompt 允许它说不知道的那句，也是它那个例子的第二句。但它**有三处与现行文档矛盾**：推荐 prefill（现在 API 会拒绝）；称 XML 标签 `less necessary with modern models`（文档仍在推荐）；建议在回复里用 `<thinking>` 标签做结构化的思维链，有 extended thinking 时也这样做（最佳实践页的说法是 `Some models might decline a prompt that asks them to write their reasoning`，refusals 页列出的这些模型里，四个现行模型都在）。这三处以文档为准。还有一处只是看起来矛盾：它说过度的角色设定往往没必要，文档则推荐给一个简短的角色；它反对的是长篇人设，不是角色本身，所以两者可以叠加（第 3.4 节）。它还建议先给一个示例、输出仍不合要求时再加，而最佳实践页说给 3–5 个效果最好；skill 按最佳实践页（第 5 节）
 
 ### ⚠️ 刻意排除的材料
 
@@ -1000,17 +1001,31 @@ Lance Martin 的表述是：随着 Claude 变强，harness 里的假设会过期
 - **Console prompt improver 的链接已失效**（跳走），且当时跳到的那个页面仍在推荐**已被 API 禁用的 prefill**——这是个会让人直接踩坑的问题。那个替代页面后来也被撤掉了：现在跳转落在 Prompting best practices 上，而这一页明确要求迁移掉 prefill。本文原先从那个已撤页面取的内容，必须改挂在仍然存在的依据上，见 [SOURCES.md 的《The 2026-08-08 re-check》](../SOURCES.md#the-2026-08-08-re-check)
 - 按适用范围做了裁剪：移除了更早模型的专属指引，而不是留着当「应该还能用」
 
+### 2026-12-08 这一轮：没有新模型，但 Fable 5.2 的 prompting 专页重写过了
+
+这一轮没有模型进入或退出范围。每个页面都在 2026-12-08 重新抓取了一遍，skill 拿保存下来的页面重新核对过，本文随后改到和 skill 一致。本文改动的地方：
+
+- **Fable 5.2 的 prompting 专页重写了。** 那张复查清单所在的一节现在叫 "Review prompts and harnesses designed for earlier models"，本文从这一页引的好几句原话改了措辞（第 1、3.2、4.2、6.0、6.2、6.4、6.5、6.6 节）。片段 4.38 那句代码归属的话是新的，数字也是新的：不加这句，合并重复代码的运行不到 10%，加了约 75%；输出 token 多约 70% 到 80%，本文原来写的是约 1.5 倍。第 4.5 节原来引的那组测量（"never" 规则下十次里做一次，把例外写进规则本身后十次里做九次）页面上已经没有了，「笼统地叫它放手去做没有带来变化」那句也没有了。页面现在的说法是：带 "never" 的指令它当作绝对的，笼统地叫它放手去做太含糊
+- **`reasoning_extraction` 四个现行模型都有。** refusals 页把 Haiku 5.5 列进了可能返回这个类别的模型，所以第 4 章那张按模型的表少了一处差别，Haiku 5.5 的沿用句也多了一个例外（第 5、6.0、6.3 节）
+- **最佳实践页**改了讲点名模型的技巧的那句话（第 5b、6.0 节），并新增了一段给处理付款、账号和财务记录的 agent 用的块。skill 把它收为片段 4.53，片段库现在有 53 个条目，其中 52 个是逐字原文
+- **prefix check。** 文档现在按模型给通不过时的结果：Fable 5.2 和 Mythos 5.2 返回 400，其余现行模型可能返回 400；按账号日期区分的规则，prefix-checks 页只对 Amazon Bedrock 和 Claude Models on Google Cloud（Google managed）写了（第 6.2、7.6 节）。effort 页现在说改顶层 effort `can invalidate all or part of the prompt cache`（第 6.4、7.6 节）
+- **legacy 模型。** models overview 上已经没有列出仍可用的 legacy 模型的那句话，所以本文改说这几个更早的模型在各自的官方页面上标为 legacy 模型
+- **选模型。** skill 列的官方说法不完全一致的几处多了第六条，出自 Anthropic 2026-11-12 那篇讲用 Opus 5.5 做知识工作的文章（第 6.5 节）
+- **Claude Code。** Hooks 那一行现在在 `command` 和 `http` 旁边点了 `mcp_tool`（第 8.1 节），上下文窗口那一行现在写了 Model configuration 页的默认值：原生 1M 窗口的现行模型上，会话默认在约 400K token 处压缩，有些情况下更晚（第 8.6 节）
+
+完整记录见 [SOURCES.md](../SOURCES.md#the-2026-12-08-re-check)。
+
 ### 2026-11-09 这一轮：第三次模型发布，四个现行模型全部进入范围，非官方内容删掉
 
-Claude Fable 5.2 和 Claude Mythos 5.2 于 2026-11-09 发布，Fable 5.1 随之进入「Legacy models (still available)」列表。这一轮沿用前两次的做法，不做改名，每一条 Fable 专属的说法都拿 Fable 5.2 的页面重新裁定。不同的是，这一次没有沿用句可依：Fable 5.1 的页面写着现有 Fable 5 prompt 无需修改就能表现良好，Fable 5.2 的页面只说迁移时要复查 prompt，而且它的 prompting 页没有逐字重刊任何一段带 Fable 标注的旧块。所以 Fable 5.1 和 Fable 5 的材料全部改标「在该模型上测得」；Fable 5.2 页面说法不同的旧说法不再收（鼓励派并行子智能体、一句简短指令管住一类行为、做开放式功能时多交和高 effort 下擅自整理、复杂异步任务上只描述下一步而不去做、长跑周期自查、延迟最慢、长回合里安静好几分钟、档位越高提升越大）。Fable 5.1 本身退出了范围：没有哪个页面在任何一点上推荐它而不是 Fable 5.2，成本页上方向相反的几项测量，连同紧挨着研究基准那组数字的建议 `Measure what a more expensive model buys on your own workload`，记在 skill 的 models.md（第 6.2 节）。每个页面都重新抓取了一遍，旧 skill 拆成 869 条说法，逐条拿保存下来的页面审过。skill 的片段库现在有 52 个条目，其中 51 个是逐字原文，共 75 个代码块；4.37 到 4.52 是新加的。
+Claude Fable 5.2 和 Claude Mythos 5.2 于 2026-11-09 发布，Fable 5.1 随之成为 legacy 模型（仍可用）。这一轮沿用前两次的做法，不做改名，每一条 Fable 专属的说法都拿 Fable 5.2 的页面重新裁定。不同的是，这一次没有沿用句可依：Fable 5.1 的页面写着现有 Fable 5 prompt 无需修改就能表现良好，Fable 5.2 的页面只说迁移时要复查 prompt，而且它的 prompting 页没有逐字重刊任何一段带 Fable 标注的旧块。所以 Fable 5.1 和 Fable 5 的材料全部改标「在该模型上测得」；Fable 5.2 页面说法不同的旧说法不再收（鼓励派并行子智能体、一句简短指令管住一类行为、做开放式功能时多交和高 effort 下擅自整理、复杂异步任务上只描述下一步而不去做、长跑周期自查、延迟最慢、长回合里安静好几分钟、档位越高提升越大）。Fable 5.1 本身退出了范围：没有哪个页面在任何一点上推荐它而不是 Fable 5.2，成本页上方向相反的几项测量，连同紧挨着研究基准那组数字的建议 `Measure what a more expensive model buys on your own workload`，记在 skill 的 models.md（第 6.2 节）。每个页面都重新抓取了一遍，旧 skill 拆成 869 条说法，逐条拿保存下来的页面审过。skill 的片段库当时有 52 个条目，其中 51 个是逐字原文，共 75 个代码块；4.37 到 4.52 是那一轮新加的（2026-12-08 这一轮加了 4.53）。
 
-**Sonnet 5.5 和 Haiku 5.5 进入范围。** skill 现在要在整个现行阵容里选模型，包括子智能体，所以这两个模型有了自己的表和片段，第 3 节的硬规则改成按模型的表——三处不一样：Sonnet 5.5 关前置思考用 `between_tools`；Haiku 5.5 在 `high` 及以下可以关 thinking、接受强制 `tool_choice`、没有 `reasoning_extraction` 类别。本文第 4 章里所有「两个模型都返回 400」的句子因此改写。选模型和 effort 也重写了，主会话和子智能体分开，并加了官方数字的价格、用量上限和省用量做法（第 6.5、6.6 节）。skill 起初按任务分了四档、每档一个模型；同一天的复查把它换成跟着 Anthropic 当天发布的选型文章「Which Claude model should you build with?」走：一张逐行取自它 "Pick a model by task" 的任务表、一张每个模型的调档表、模型不够好时的先后步骤和官方说法不一致的几处、一张子智能体的表。旧的那个判断什么算足够重的 agentic 工作的两条件测试没有出处，删掉了。
+**Sonnet 5.5 和 Haiku 5.5 进入范围。** skill 现在要在整个现行阵容里选模型，包括子智能体，所以这两个模型有了自己的表和片段，第 3 节的硬规则改成按模型的表——三处不一样：Sonnet 5.5 关前置思考用 `between_tools`；Haiku 5.5 在 `high` 及以下可以关 thinking、接受强制 `tool_choice`、没有 `reasoning_extraction` 类别（当时的页面如此；现在的页面把 Haiku 5.5 也列进了这个类别，见 2026-12-08 这一轮）。本文第 4 章里所有「两个模型都返回 400」的句子因此改写。选模型和 effort 也重写了，主会话和子智能体分开，并加了官方数字的价格、用量上限和省用量做法（第 6.5、6.6 节）。skill 起初按任务分了四档、每档一个模型；同一天的复查把它换成跟着 Anthropic 当天发布的选型文章「Which Claude model should you build with?」走：一张逐行取自它 "Pick a model by task" 的任务表、一张每个模型的调档表、模型不够好时的先后步骤和官方说法不一致的几处、一张子智能体的表。旧的那个判断什么算足够重的 agentic 工作的两条件测试没有出处，删掉了。
 
 **非官方内容删掉了。** 仓库所有者要求删掉一切找不到官方出处的内容。落在本文上的有：第 1 章和第 5 章引的两段 Thariq Shihipar 对谈原话、第 3.2 节借用的他的一句话，以及由此推出的「agent 系统提示词不给示例」和「两种说法其实不矛盾」；第 5b 节对验证指令的整套调和（删自我复查、留外部检查，Opus 5.5 上先测再删，干净上下文 verifier 的读法，Fable 长跑周期自查）；第 4.5 节 Cat Wu 讲九成正确的规则和 always verify 的那段话；第 7.8 节 Claude Code 团队讲 grep / glob 工具、文件编辑工具、以及工具设计更像生物学的几段话，以及「先改工具」「低基数」两种说法；第 3.3 节「包了标签的都是常驻方针」的观察；第 8 章的特征测试流程；还有几句没有依据的判断（「投入产出比最高的一条」「这一步的收益通常最大」「你多半会发现质量没降」）。员工发言只保留一条：Cat Wu 那句检验，问一个善意的人会怎么误解它，标明是员工发言，保留的理由是 Fable 5.2 的页面写明规则会被照字面执行。skill 第 2 节有三条仓库所有者自己的规则，标着「用户规则，非官方；2026-11-09 确认」，本文提到时用同样的标注（第 6.5 节）。从 skill 本身删掉了哪些，完整清单见 [SOURCES.md](../SOURCES.md#the-2026-11-09-re-check)。
 
 **Claude Code 最佳实践页整页重写了。** explore / plan / implement / commit 那一节、五种常见失败模式那一节、本文早先引的 CLAUDE.md 诊断句和大部分示例 prompt（包括 validateEmail 那张对照表和那段面试 prompt）都不在了。新增的有确定性与非确定性指令、子智能体的代价、无人值守运行和「What you can stop doing」表；表里有两样是本文和 skill 以前推荐过的：给 Claude 老是漏掉的那一行加 IMPORTANT，以及在 CLAUDE.md 里描述架构和文件布局。第 4.3 节的 CLAUDE.md 例外因此反了过来，第 8 章按新页面重写。完整记录见 [SOURCES.md](../SOURCES.md#the-2026-11-09-re-check)。
 
-**所有者的子智能体草稿，以及信源范围。** 仓库所有者有一份没提交的草稿，讲批量子智能体和主会话用不同的模型，其中每一句都拿 Claude Code 文档核过。照文档写进来的：子智能体模型的解析顺序；每次调用传的 `model`（只接受别名）和 `effort`（Claude Code 2.1.292 及以上）；主会话是 Fable、用订阅登录时，Explore 跑在 `opus` 别名指向的模型上；同时运行的上限 20 及其改法，取代了草稿里写的大约 8 个；子智能体因用量上限这类 API 错误结束时回报什么。改正的：草稿说 `.claude/agents/` 下的定义在会话开始时缓存，文档写的是改动几秒内就会被发现，下一次委派就用新定义。文档没有提到、所以删掉的：作为批量检查点的进度文件、每批的模型记录和分层抽查、BLOCKED 约定。（Anthropic 有一篇文章确实建议 Opus 5.5 的长任务把任务清单记在文件里，这样 compaction 之后清单还在；skill 的 for-claude-code.md 照文章的写法收了这一条。）按所有者的决定、标成用户规则保留的：批量子智能体在质量和消耗之间取平衡；具体用哪个模型和档位，2026-11-10 改成了取自官方基准的一张三步表（第 6.5 节）。信源范围也变了：claude.dev/blog 算作官方信源，claude.com/docs 下的页面和 academy 教程不再算，所以 skill 的 Chat 与 Cowork 文件改按 support.claude.com 重写，Chat 和 Cowork 的对照表删掉了。哪些事没有任何官方页面确认（例如主会话撞到用量上限时正在跑的子智能体会怎样，这一点只有两条 changelog 记录提到；又如该同时跑几个子智能体），以及 Fable 5.2 各页面逐节的覆盖表，见 [SOURCES.md](../SOURCES.md#the-2026-11-09-re-check)。
+**所有者的子智能体草稿，以及信源范围。** 仓库所有者有一份没提交的草稿，讲批量子智能体和主会话用不同的模型，其中每一句都拿 Claude Code 文档核过。照文档写进来的：子智能体模型的解析顺序；每次调用传的 `model`（只接受别名）和 `effort`（Claude Code 2.1.292 及以上）；主会话是 Fable、用订阅登录时，Explore 跑在 `opus` 别名指向的模型上；同时运行的上限 20 及其改法，取代了草稿里写的大约 8 个（页面现在的说法是默认至少 20 个子智能体可以同时运行）；子智能体因用量上限这类 API 错误结束时回报什么。改正的：草稿说 `.claude/agents/` 下的定义在会话开始时缓存，文档写的是改动几秒内就会被发现，下一次委派就用新定义。文档没有提到、所以删掉的：作为批量检查点的进度文件、每批的模型记录和分层抽查、BLOCKED 约定。（Anthropic 有一篇文章确实建议 Opus 5.5 的长任务把任务清单记在文件里，这样 compaction 之后清单还在；skill 的 for-claude-code.md 照文章的写法收了这一条。）按所有者的决定、标成用户规则保留的：批量子智能体在质量和消耗之间取平衡；具体用哪个模型和档位，2026-11-10 改成了取自官方基准的一张三步表（第 6.5 节）。信源范围也变了：claude.dev/blog 算作官方信源，claude.com/docs 下的页面和 academy 教程不再算，所以 skill 的 Chat 与 Cowork 文件改按 support.claude.com 重写，Chat 和 Cowork 的对照表删掉了。哪些事没有任何官方页面确认（例如主会话撞到用量上限时正在跑的子智能体会怎样，这一点只有两条 changelog 记录提到；又如该同时跑几个子智能体），以及 Fable 5.2 各页面逐节的覆盖表，见 [SOURCES.md](../SOURCES.md#the-2026-11-09-re-check)。
 
 **同一天的复查。** 独立复查前后一共三轮，分别有 92、100 和 75 条发现；本文在第二、三轮的复查范围内，按第三轮发现做的修改之后逐行对着页面核对过一遍，没有再开第四轮。skill 在本文写完之后又复查了一遍，本文跟着改了这几处。第 6.2、6.5 节和本节原来把成本页的 `On research tasks, measure the model you ship` 挂在 Fable 5.2 对 Opus 5.5 那组研究基准数字上；那组数字旁边的原话其实是 `Measure what a more expensive model buys on your own workload`，前一句讲的是 effort 档位。第 7.1 节的标题原来叫「核心约束」，而重写后的 Claude Code 最佳实践把 `The context window is your main constraint, manage it aggressively` 列为可以停掉的旧做法。第 8.4 节原来说一条 prompt 只能做到四档里的第一档，第 7.7 节原来说 Edit 工具的检查正是陈旧性检查那一种，这两句都比页面说的多。还有几处「会让」「会造成」「没有效果」改回了页面的语气（`can make`、`can cause`、`changed nothing`）。
 
@@ -1026,7 +1041,7 @@ Claude Fable 5.2 和 Claude Mythos 5.2 于 2026-11-09 发布，Fable 5.1 随之�
 
 ### 2026-09-22 这一轮：第二次模型发布，以及一条没能活下来的规则
 
-Claude Opus 5.5 于 2026-09-22 发布，Claude Opus 5 随之和 Fable 5 一起进入「Legacy models (still available)」列表。这一轮沿用了 Fable 那一轮的做法：不做改名，每一条 Opus 专属说法都拿 Opus 5.5 的页面重新裁定；凡是拿不到 Opus 5.5 明确依据的，要么进「在 Opus 5 上测得」的表，要么标成未确认。
+Claude Opus 5.5 于 2026-09-22 发布，Claude Opus 5 随之和 Fable 5 一样成为 legacy 模型（仍可用）。这一轮沿用了 Fable 那一轮的做法：不做改名，每一条 Opus 专属说法都拿 Opus 5.5 的页面重新裁定；凡是拿不到 Opus 5.5 明确依据的，要么进「在 Opus 5 上测得」的表，要么标成未确认。
 
 **值得一读的发现是第 4.4 节。**「删掉自我验证指令」本来是本文的招牌规则之一，而它在 Opus 5.5 上并不成立为规则。Opus 5.5 的 prompting 页和 what's-new 页对过度验证这件事两边都没说；最佳实践页仍然把 Claude Opus 5 列为它"Ask Claude to self-check"这条通用建议的唯一例外；Opus 5.5 的迁移指南只给了一句 `Instructions tuned for Claude Opus 5's behavior might no longer be needed`。如果这一轮做的是全局把「Opus 5」替换成「Opus 5.5」，就会把一条有记录的、模型专属的实测结论，变成对一个没有人测过的模型的确定断言。为什么要逐条裁定而不是改名——这一条规则就是全部理由。
 

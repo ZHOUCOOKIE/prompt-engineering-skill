@@ -36,10 +36,11 @@ This is a very long task, so it may be beneficial to plan out your work clearly.
 - 进度笔记 → 自由文本
 - 版本与检查点 → git。现行模型尤其擅长用 git 跨会话追踪状态
 - 明确要求增量推进
+- 无人值守的运行另给它一个报告问题的工具。Anthropic 2026-12-08 的文章「Unhobbling agent harnesses」：`In unattended runs, give Claude a tool to report problems with its task or environment, such as a missing file, a credential that doesn't work, or a tool that fails without an error`
 
 ## 上下文压缩感知
 
-如果你的 agent harness 会压缩上下文，或者允许把上下文存到外部文件（比如 Claude Code），最佳实践页建议在 prompt 里加上这段，让 Claude 据此行事。这段放在该页的 context awareness 一节下，它列出具备这项能力的是 Sonnet 5、Sonnet 4.6、Sonnet 4.5 和 Haiku 4.5。Context windows 页写明，Opus 4.7 及之后的 Opus 模型、Sonnet 5.5、Fable 5.2 和 Haiku 5.5 收不到那些注入的预算标签，在这些模型上要给模型一个明确的预算，用 task budgets（beta）。所以这段是在那几个更早的模型上测得的。给 Fable 5.2 用之前另看一条：Fable 5.2 专页说，harness 写进 prompt 的 token 预算会改变它花多少，建议去掉预算试一下：
+如果你的 agent harness 会压缩上下文，或者允许把上下文存到外部文件（比如 Claude Code），最佳实践页建议在 prompt 里加上这段，让 Claude 据此行事。这段放在该页的 context awareness 一节下，该页现在的话是 `Only Claude Sonnet 4.5 and Claude Haiku 4.5 have context awareness`（Sonnet 4.5 已在 Anthropic 自营的平台上退役）。Context windows 页写明，别的模型都收不到那些注入的预算标签，要给模型一个明确的预算，在支持的模型上用 task budgets（beta）。所以把这段当作在那两个更早的模型上测得的。给现行模型用之前另看两条：Fable 5.2 专页说，harness 写进 prompt 的 token 预算会改变它花多少，建议去掉预算试一下；「Unhobbling agent harnesses」在一个 toy 客服基准上量过预算给得太小的一头——给一个 6,000 token 的预算并显示倒计时（没有任何东西强制这个上限），倒计时快用完时 Claude 停下来写交接笔记，每班最后五张工单只解决了 41%，同样的倒计时从 40,000 token 起算是 100%：
 ```
 Your context window will be automatically compacted as it approaches its limit, allowing you to continue working indefinitely from where you left off. Therefore, do not stop tasks early due to token budget concerns. As you approach your token budget limit, save your current progress and state to memory before the context window refreshes. Always be as persistent and autonomous as possible and complete tasks fully, even if the end of your budget is approaching. Never artificially stop any task early regardless of the context remaining.
 ```
@@ -48,11 +49,11 @@ Your context window will be automatically compacted as it approaches its limit, 
 
 - **按需压缩**（compaction on demand，beta，`compact-2026-09-04`）：由一个单独的请求返回摘要，你把返回的块放在它概括的那些消息的位置上；被保留的轮次连同它们的 thinking 可以继续有效
 - **到 token 阈值时压缩**：上下文接近你设的阈值时，把更早的轮次摘要进一个 compaction 块；它的 `instructions` 参数可以放你自己的摘要 prompt
-- **context editing**：按规则清掉旧的工具结果或旧的 thinking 块，从最老的开始
+- **context editing**：按规则清掉旧的工具结果
 
-压缩之后有两样东西不会自己延续（「Compaction and preserved thinking」页）：被摘要掉的那些轮次里的会话中 system 消息也被摘要了，它们的文字指令在替换之后不再生效；它们设的按消息 effort 也不延续，在后面的消息重新设档之前，轮次按请求顶层的 `output_config.effort` 跑，没设就是模型的默认档。要让某条指令或某个档位继续有效，在保留轮次之后的第一个新 `user` 回合后面，用一条 `role: "system"` 消息再说一遍。
+压缩之后有两样东西不会自己延续（「Compaction and preserved thinking」页）：被摘要掉的那些轮次里的会话中 system 消息也被摘要了，它们的文字指令在替换之后不再生效；它们设的按消息 effort 也不再生效。要让某条指令或某个档位继续有效，在下一个请求里新的 `user` 消息之后，紧跟一条 `role: "system"` 消息再说一遍。
 
-自己在客户端写摘要时，官方推荐的是 **simple compaction**：把整个会话摘要成一条 user 消息，只发这条消息加下一条指令，更早的什么都不回放——没有旧的 thinking 被发回去，也就没有东西会通不过检查。官方原话：`Claude models are trained on long-horizon tasks with this scheme, and for most workloads it performs well.` 不要在一个工具回合中间压缩，也不要从中间挖掉几轮。
+自己在客户端写摘要或裁剪时（「Compaction and preserved thinking」页 "When your code writes the summary"）：摘要或裁剪之后保留下来的轮次，里面的 thinking 会通不过 prefix check，因为它前面的消息已经被换掉了。两种处理：把这些轮次的 `thinking` 和 `redacted_thinking` 块去掉、其余的块留着，或者在带着它们的每个请求上发 `"drop_block"`；两种情况下 Claude 都是不带那段思考地读这些轮次，输出 token 可能变多。只发摘要加下一条指令、合成一条 user 消息时，没有更早的 thinking 被发回去，之后的 thinking 是有效的。要保住被保留轮次的 thinking，就让 API 来写摘要（上面的按需压缩）。同一组页面还说：每裁一次，保留轮次的 thinking 就再失效一次，所以少裁、一次裁一大段。
 
 自己做摘要那一步用的指令，只发布在 Fable 5.1 专页上（在 Fable 5.1 上测得；Fable 5.2 的页面没有重刊）。同一页还说，Fable 5.1 的缓存读取是输入价的 2.5%，为省钱而提早压缩 `can be the wrong trade-off between cost and intelligence`，建议试试更晚的压缩点；Fable 5.2 的缓存读取是同样的倍率，但它的页面没有重述这条建议：
 
@@ -79,7 +80,7 @@ Search for this information in a structured way. As you gather data, develop sev
 
 ## 设计上下文以最大化缓存命中
 
-**缓存读取的成本是基础输入 token 的 10%**（Opus 5.5 和 Sonnet 5.5 上是 5%，Fable 5.2 和 Mythos 5.2 上是 2.5%），所以这是纯粹的成本杠杆。缓存写入要多付：5 分钟 TTL 的写入是基础输入价的 1.25 倍，1 小时 TTL 是 2 倍。并发请求时，缓存条目要等第一个响应开始之后才可用，需要并行请求命中缓存就先等第一个响应。五条原则：
+**缓存读取的成本是基础输入 token 的 10%**（Opus 5.5 和 Sonnet 5.5 上是 5%，Fable 5.2、Mythos 5.2 以及 Fable 5.1、Mythos 5.1 上是 2.5%），所以这是纯粹的成本杠杆。缓存写入要多付：5 分钟 TTL 的写入是基础输入价的 1.25 倍，1 小时 TTL 是 2 倍。并发请求时，缓存条目要等第一个响应开始之后才可用，需要并行请求命中缓存就先等第一个响应。五条原则：
 
 | 做法 | 要点 |
 |---|---|
@@ -89,18 +90,18 @@ Search for this information in a structured way. As you gather data, develop sev
 | **工具增删会作废缓存** | 需要动态发现工具时用 tool search，或用会话中工具变更（见下文），而不是增删工具定义 |
 | **移动断点** | 多轮应用里把 cache breakpoint 移到最新消息 |
 
-> 直接后果：**在请求之间改顶层 effort 会作废缓存**，同理。四个现行模型和 Mythos 5.2 支持按消息改 effort（beta，header `mid-conversation-output-config-2026-07-01`），缓存不失效——见 `models.md`「effort 取值参考」。
+> 直接后果：**在请求之间改顶层 effort 可能让缓存失效**（thinking 页：任何模型上消息层的断点都可能失效，tools 和 system prompt 的断点只在 Opus 5、Sonnet 5、Fable 5、Mythos 5 及更早的模型上才可能失效；它的建议是 `Treat any thinking or top-level effort change as invalidating the whole cache`）。四个现行模型和 Mythos 5.2 支持按消息改 effort（beta，header `mid-conversation-output-config-2026-07-01`），缓存不失效——见 `models.md`「effort 取值参考」。
 
-**第二条的机制。** prompt caching 按 `tools` → `system` → `messages` 的顺序对请求前缀做哈希，命中要求前缀逐字节一致。所以往 system prompt 末尾追加一句话，作废的不只是 system prompt，还包括它之后所有已缓存的消息。如果某条指令是跑到中途才变得相关，就在 `messages` 里那个位置追加一条 `{"role": "system"}` 消息，而不是去改顶层 `system` 字段：缓存前缀保持不变，指令仍然以系统指令的身份生效，并且对其后的轮次优先于顶层字段。四个现行模型和 Mythos 5.2 支持，不需要 beta header。位置有限制：带内容的 system 消息不能是 `messages` 的第一条，必须紧跟在一个 `user` 回合（包括带 `tool_result` 的）或以 server tool 结果结尾的 assistant 回合之后，不能夹在 `tool_use` 和它的 `tool_result` 之间，放错位置返回 400。也不要把对话之外的文字（原始工具输出、检索到的文档、网页内容）直接放进 system 消息：Claude 把 system 内容当作 operator 的指令来执行，这样做等于给了那段文字 operator 级别的权威，这类数据留在 `tool_result` 块里。措辞上，同一页建议把 system 内容写成陈述情况，而不是推翻用户的命令：说出事实（它的例子是 `new input arrived from the user: X`），让 Claude 据此行动；`ignore what the user said` 这类话不如说明什么变了有效。在 Sonnet 5.5 和 Haiku 5.5 上，工具循环中途转达用户的话要放进 user 回合：这两个模型可能把紧跟在工具结果之后的 system 消息当成不可信文本而忽略，所以把用户的话作为 `text` 块接在同一条 `user` 消息里最后一个 `tool_result` 之后，harness 的提醒仍放在其后单独的 system 消息里。同一机制也管工具（beta，`inline-tools-2026-09-15`）：在 `tools` 里一开始就声明全套工具，之后用 `role: "system"` 消息里的 `tool_addition` / `tool_removal` 块，从对话的某一点起提供或撤回某个工具——`tool_addition` 还可以直接带上一个首个请求时还不知道的工具的完整定义。`tools` 数组本身始终不变，缓存前缀保持完整。`role: "system"` 消息还可以用 `clear_at: "next_user_message"` 限定只对本轮生效（beta，header `mid-conversation-system-clear-at-2026-08-21`）：当前轮里它有 system prompt 的权威，出现更新的 user 消息后就不再渲染，本身仍留在数组里所以前面什么都没变，清掉后也不计输入 token——这是官方给工具循环里每轮一条提醒安排的位置。
+**第二条的机制。** prompt caching 按 `tools` → `system` → `messages` 的顺序对请求前缀做哈希，命中要求前缀逐字节一致。所以往 system prompt 末尾追加一句话，作废的不只是 system prompt，还包括它之后所有已缓存的消息。如果某条指令是跑到中途才变得相关，就在 `messages` 里那个位置追加一条 `{"role": "system"}` 消息，而不是去改顶层 `system` 字段：缓存前缀保持不变，指令仍然以系统指令的身份生效，并且对其后的轮次优先于顶层字段。四个现行模型和 Mythos 5.2 支持。位置有限制：带内容的 system 消息不能是 `messages` 的第一条，必须紧跟在一个 `user` 回合（包括带 `tool_result` 的）或以 server tool 结果结尾的 assistant 回合之后，不能夹在 `tool_use` 和它的 `tool_result` 之间，放错位置返回 400。也不要把对话之外的文字（原始工具输出、检索到的文档、网页内容）直接放进 system 消息：Claude 把 system 内容当作 operator 的指令来执行，这样做等于给了那段文字 operator 级别的权威，这类数据留在 `tool_result` 块里。措辞上，同一页建议把 system 内容写成陈述情况，而不是推翻用户的命令：说出事实（它的例子是 `new input arrived from the user: X`），让 Claude 据此行动；`ignore what the user said` 这类话不如说明什么变了有效。在 Sonnet 5.5 和 Haiku 5.5 上，工具循环中途转达用户的话要放进 user 回合：这两个模型可能把紧跟在工具结果之后的 system 消息当成不可信文本而忽略，所以把用户的话作为 `text` 块接在同一条 `user` 消息里最后一个 `tool_result` 之后，harness 的提醒仍放在其后单独的 system 消息里。同一机制也管工具（beta，`inline-tools-2026-09-15`）：在 `tools` 里一开始就声明全套工具，之后用 `role: "system"` 消息里的 `tool_addition` / `tool_removal` 块，从对话的某一点起提供或撤回某个工具——`tool_addition` 还可以直接带上一个首个请求时还不知道的工具的完整定义。`tools` 数组本身始终不变，缓存前缀保持完整。`role: "system"` 消息还可以用 `clear_at: "next_user_message"` 限定只对本轮生效（beta，header `mid-conversation-system-clear-at-2026-08-21`）：当前轮里它有 system prompt 的权威，出现更新的 user 消息后就不再渲染，本身仍留在数组里所以前面什么都没变，清掉后也不计输入 token——这是官方给工具循环里每轮一条提醒安排的位置。
 
-**历史只追加不修改（四个现行模型都是）。** 每个 assistant 回合原样追加（含 thinking 块，空的也要），请求之间不要改动历史轮次。thinking 块只对产生它时前面的那些内容有效：`system` prompt、`tools`、或任何更早的消息变了之后再回传它，就通不过 prefix check。最佳实践页的原话：`editing earlier messages, rebuilding system or tools, or summarizing older turns in place between requests invalidates every later thinking block`。通不过时会怎样，按模型和账号不同（Messages API，`prefix_mismatch_behavior` 没设时；在 Message Batches API 里，表中写 400 的地方改为丢掉通不过的块）：
+**历史只追加不修改（四个现行模型都是）。** 每个 assistant 回合原样追加（含 thinking 块，空的也要），请求之间不要改动历史轮次。thinking 块只对产生它时前面的那些内容有效：`system` prompt、`tools`、或任何更早的消息变了之后再回传它，就通不过 prefix check。最佳实践页的原话：`editing earlier messages, rebuilding system or tools, or summarizing older turns in place between requests invalidates every later thinking block`。通不过时会怎样，按模型不同（Claude API 和部分云平台，Messages API，`prefix_mismatch_behavior` 没设时；Message Batches 的条目没设时不报错，API 可能丢掉通不过的块）：
 
-| 模型 | 2026-08-31 及之后创建的账号 | 更早创建的账号 |
-|---|---|---|
-| Fable 5.2、Mythos 5.2 | 400 | 400 |
-| Opus 5.5、Sonnet 5.5、Haiku 5.5（Fable 5.1 也在这一行，从它迁移时用得上） | 400 | 不报错，失效的块照常到达模型 |
+| 模型 | 结果 |
+|---|---|
+| Fable 5.2、Mythos 5.2 | 400 |
+| Opus 5.5、Sonnet 5.5、Haiku 5.5（Fable 5.1 也在这一行，从它迁移时用得上） | 可能返回 400，也可能不报错。不报错时失效的块照常到达模型、照常计费，模型基于已经变了的内容上的推理继续工作；官方要求两种情况都处理。在 Amazon Bedrock 和 Claude Models on Google Cloud（Google managed）上，400 适用于 2026-08-31 及之后才首次在该平台用 Claude 的账号或项目，更早的两种情况都可能 |
 
-设了 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`（beta，`thinking-binding-controls-2026-08-01`）则改为丢弃失效的块并继续，响应里的 `input_transformations` 会列出被丢的块。Fable 5.2 的迁移指南把它定位成修代码期间的权宜之计：丢块可能让输出 token 变多；Fable 5.2 专页说，在 Anthropic 的测试里每一轮都丢掉之前的思考时，模型会重新思考、多用输出 token，那是最坏的情况。对 Sonnet 5.5、Haiku 5.5、Fable 5.2 和 Mythos 5.2 的块来说，通过 MCP connector 连接的服务器在下一个请求返回了不同的工具列表、而工具集又没有固定时，也算一次改动；在 Claude API 上的修法是把服务器的工具列表固定下来。
+设了 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`（beta，`thinking-binding-controls-2026-08-01`）则改为丢弃失效的块并继续，响应里的 `input_transformations` 会列出被丢的块。Fable 5.2 的迁移指南把它定位成修代码期间的权宜之计：丢块可能让输出 token 变多；Fable 5.2 专页说，在 Anthropic 的测试里每一轮都丢掉之前的思考时，模型会重新思考、多用输出 token，那是最坏的情况。对 Fable 5.2 的块来说（迁移指南：对 Fable 5.1 或 Opus 5.5 的块不算），通过 MCP connector 连接的服务器在下一个请求返回了不同的工具列表、而工具列表又没有固定时，也算一次改动；在 Claude API 上的修法是把服务器的工具列表固定下来。
 
 **所以 prompt 上的改动只在新会话里做**（Fable 5.2 和 Haiku 5.5 专页都这样写）：往 system prompt 里加文字、删掉 agent 带着的笔记和规则、改 tool description，都会改变前缀。会话中途要改指令，放进最新一轮，或追加一条会话中 system 消息。
 
